@@ -48,7 +48,7 @@ function ProductCataloguePreview({
         </article>)}
       </div>
       <footer className="catalogue-preview-footer">
-        <div><p>MAXBE Pumps · Contact and location details have not been supplied.</p>{error && <p className="catalogue-inline-error" role="alert">{error}</p>}</div>
+        <div><p>MAXBEE Pumps · Contact and location details have not been supplied.</p>{error && <p className="catalogue-inline-error" role="alert">{error}</p>}</div>
         <button type="button" className="btn" onClick={onDownload} disabled={exporting}><ArrowDownToLine size={16}/>{exporting ? 'Preparing PDF…' : 'Download this preview'}</button>
       </footer>
     </section>
@@ -120,7 +120,7 @@ export default function ProductCatalogueDashboard() {
     <div className="catalogue-dashboard page-hero">
       <div className="container catalogue-dashboard-heading">
         <div>
-          <div className="eyebrow">PRODUCT MANAGEMENT · LOCAL BROWSER VIEW</div>
+          <div className="eyebrow">Product Management · Local Browser View</div>
           <h1>Product Catalogue</h1>
           <p>Browse available category records, manage image views in this browser, and prepare a shareable catalogue PDF.</p>
         </div>
@@ -195,12 +195,12 @@ export default function ProductCatalogueDashboard() {
                   <div><dt>Technical specifications</dt><dd>Awaiting official confirmation</dd></div>
                   <div><dt>Dimensions and materials</dt><dd>Not supplied</dd></div>
                 </dl>
-                <p className="catalogue-unverified-note">This record is a category listing, not a confirmed MAXBE product model.</p>
+                <p className="catalogue-unverified-note">This record is a category listing, not a confirmed MAXBEE product model.</p>
               </section>
               <section className="catalogue-detail-panel catalogue-contact-panel">
                 <h3>Company and contact</h3>
                 <dl className="catalogue-spec-list">
-                  <div><dt>Company</dt><dd>MAXBE Pumps</dd></div>
+                  <div><dt>Company</dt><dd>MAXBEE Pumps</dd></div>
                   <div><dt>Address / location</dt><dd>Not supplied</dd></div>
                   <div><dt>Email / phone</dt><dd>Not supplied</dd></div>
                   <div><dt>Website</dt><dd>Not supplied</dd></div>

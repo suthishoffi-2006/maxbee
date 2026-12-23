@@ -3,31 +3,40 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type MouseEvent,
   type ReactNode,
 } from "react";
-import { Link, Route, Switch, useLocation } from "wouter";
+import { Link, Route, Switch, useLocation, useSearch } from "wouter";
 import {
   ArrowLeft,
   ArrowRight,
-  Activity,
   BadgeCheck,
   Building2,
   Check,
   ChevronDown,
+  ChevronRight,
   Cog,
   Droplets,
   Eye,
   Factory,
+  Globe,
   GraduationCap,
   Info,
+  Mail,
+  MapPin,
   Menu,
   MessageCircle,
-  Navigation,
+  Maximize,
+  Minimize,
+  Pause,
+  Phone,
   PhoneCall,
   Play,
   Search,
   Store,
+  Sun,
+  Moon,
+  Volume2,
+  VolumeX,
   X,
   Zap,
 } from "lucide-react";
@@ -37,19 +46,21 @@ import {
   FaWhatsapp,
   FaYoutube,
 } from "react-icons/fa6";
+import { ContactFactoryLocation } from "./components/FactoryLocation";
+import { ContactUsSection } from "./components/ContactUsSection";
+import { ExploreRangeProcessSection } from "./components/ExploreRangeProcess";
+import { MonoblockVariationsSection } from "./components/MonoblockVariations";
+import { OpenwellVariationsSection } from "./components/OpenwellVariations";
+import { SubmersibleVariationsSection } from "./components/SubmersibleVariations";
 import {
-  ContactFactoryLocation,
-  HomeFactoryLocation,
-} from "./components/FactoryLocation";
-import {
+  bangaloreMapPlaceUrl,
+  createMailtoUrl,
   createWhatsAppUrl,
-  factoryDirectionsUrl,
   factoryLocation,
   factoryMapPlaceUrl,
+  openMailboxCompose,
 } from "./data/factory";
 import {
-  findMatchingProducts,
-  type PumpFinderCriteria,
   type PumpMatch,
 } from "./data/pump-finder";
 import {
@@ -57,25 +68,12 @@ import {
   categoryBySlug,
   productModelBySlug,
   products,
-  type ProductGalleryView,
   type ProductModel,
 } from "./data/products";
 import { socialLinks } from "./data/social";
-import ProductCatalogueDashboard from "./pages/catalogue-dashboard";
 
-// Set this only after adding or verifying the official MAXBE PDF asset.
-const officialCataloguePdfUrl: string | null = null;
-const productCategoryGallery: Record<string, { name: string }> = {
-  monoblock: {
-    name: "MONOBLOCK PUMPS",
-  },
-  openwell: {
-    name: "OPEN WELL PUMPS",
-  },
-  "v4-submersible": {
-    name: "SUBMERSIBLE PUMPS",
-  },
-} as const;
+// Official MAXBEE product catalogue brochure PDF.
+const officialCataloguePdfUrl: string | null = "/assets/maxbee-product-catalogue.pdf";
 
 type CompanyHistoryMilestone = {
   id: string;
@@ -89,9 +87,9 @@ const companyHistoryMilestones: CompanyHistoryMilestone[] = [
   {
     id: "registration",
     year: "1992",
-    heading: "MAXBE Registration",
+    heading: "MAXBEE Registration",
     description:
-      "MAXBE Pumps was registered, marking the beginning of the company's journey.",
+      "MAXBEE Pumps was registered, marking the beginning of the company's journey.",
     icon: BadgeCheck,
   },
   {
@@ -122,147 +120,72 @@ const companyHistoryMilestones: CompanyHistoryMilestone[] = [
     year: "2024",
     heading: "JSS College Technical Class",
     description:
-      "MAXBE participated in or conducted a technical class at JSS College.",
+      "MAXBEE participated in or conducted a technical class at JSS College.",
     icon: GraduationCap,
   },
 ];
+
+function PeacockLogo({ className = "" }: { className?: string }) {
+  return (
+    <span
+      className={`peacock-logo ${className}`.trim()}
+      aria-hidden="true"
+    />
+  );
+}
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link
       href="/"
       className={`brand${footer ? " brand-footer" : ""}`}
-      aria-label={
-        footer ? "MAXBE Pumps home" : "MAXBE Pumps home — Low Voltage King"
-      }
       data-testid="link-brand"
     >
-      {footer ? (
-        <>
-          <img
-            className="footer-brand-logo"
-            src="/assets/maxbe-logo-transparent.png"
-            alt=""
-            loading="lazy"
-          />
-          <span className="footer-brand-tagline">THE LOW VOLTAGE KING</span>
-        </>
-      ) : (
-        <>
-          <span className="brand-logo-crop" aria-hidden="true">
-            <img
-              className="site-logo"
-              src="/assets/maxbe-logo-transparent.png"
-              alt=""
-            />
-          </span>
-          <span className="brand-tagline">THE LOW VOLTAGE KING</span>
-        </>
-      )}
+      <span className="maxbee-wordmark">
+        <PeacockLogo />
+        <span className="maxbee-name">MAX<span>BEE</span><sup className="maxbee-reg" aria-hidden="true">®</sup><small>LOW VOLTAGE KING</small></span>
+      </span>
+      <span className="sr-only">Home</span>
     </Link>
   );
 }
 
 function SocialLinks({ className }: { className: string }) {
-  return (
-    <div className={className} aria-label="MAXBE on social media">
-      {socialLinks.map(({ label, url }) => {
-        const Icon =
-          label === "Facebook"
-            ? FaFacebookF
-            : label === "YouTube"
-              ? FaYoutube
-              : FaInstagram;
-        return (
-          <a
-            key={label}
-            className="social-action"
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open MAXBE Pumps on ${label}`}
-            title={label}
-          >
-            <Icon size={20} aria-hidden="true" />
-            <span>{label}</span>
-          </a>
-        );
-      })}
-      <a
-        className="social-action"
-        href={createWhatsAppUrl(
-          "Hello MAXBE PUMPS, I would like to enquire about your pumps.",
-        )}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open WhatsApp chat with MAXBE Pumps"
-        title="WhatsApp"
-      >
-        <FaWhatsapp size={20} aria-hidden="true" />
-        <span>WhatsApp</span>
-      </a>
-    </div>
+  const whatsappUrl = createWhatsAppUrl(
+    "Hello MAXBEE PUMPS, I would like to enquire about your pumps.",
   );
-}
-
-function HomeSocialDock() {
-  const socialOrder = ["Instagram", "Facebook", "YouTube"] as const;
+  const items = [
+    { label: "WhatsApp", url: whatsappUrl, Icon: FaWhatsapp },
+    ...["Instagram", "Facebook", "YouTube"].flatMap((label) => {
+      const social = socialLinks.find((link) => link.label === label);
+      if (!social) return [];
+      const Icon =
+        label === "Instagram"
+          ? FaInstagram
+          : label === "Facebook"
+            ? FaFacebookF
+            : FaYoutube;
+      return [{ label, url: social.url, Icon }];
+    }),
+  ];
 
   return (
-    <nav className="home-social-dock" aria-label="MAXBE social media">
-      <a
-        className="home-social-dock-link"
-        href={createWhatsAppUrl(
-          "Hello MAXBE PUMPS, I would like to enquire about your pumps.",
-        )}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open WhatsApp chat with MAXBE Pumps"
-        title="WhatsApp"
-      >
-        <FaWhatsapp size={20} aria-hidden="true" />
-        <span>WhatsApp</span>
-      </a>
-      {socialOrder.flatMap((label) => {
-        const social = socialLinks.find((link) => link.label === label);
-        const Icon =
-          label === "Instagram"
-            ? FaInstagram
-            : label === "Facebook"
-              ? FaFacebookF
-              : FaYoutube;
-        if (!social) {
-          if (label !== "Facebook") return [];
-          return [
-            <span
-              key={label}
-              className="home-social-dock-link home-social-dock-unavailable"
-              aria-disabled="true"
-              aria-label="Facebook link is not configured"
-              title="Facebook link not configured"
-            >
-              <Icon size={20} aria-hidden="true" />
-              <span>Facebook</span>
-            </span>,
-          ];
-        }
-
-        return [
-          <a
-            key={label}
-            className="home-social-dock-link"
-            href={social.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open MAXBE Pumps on ${label}`}
-            title={label}
-          >
-            <Icon size={20} aria-hidden="true" />
-            <span>{label}</span>
-          </a>,
-        ];
-      })}
-    </nav>
+    <div className={className} aria-label="MAXBEE on social media">
+      {items.map(({ label, url, Icon }) => (
+        <a
+          key={label}
+          className="social-action"
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open MAXBEE Pumps on ${label}`}
+          title={label}
+        >
+          <Icon size={20} aria-hidden="true" />
+          <span>{label}</span>
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -281,32 +204,33 @@ function WhatsAppIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-function WhatsAppFloatingButton() {
-  return (
-    <a
-      className="site-whatsapp-float"
-      data-testid="whatsapp-floating-button"
-      href={createWhatsAppUrl(
-        "Hello MAXBE PUMPS, I would like to enquire about your pumps.",
-      )}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Open WhatsApp chat with MAXBE Pumps"
-    >
-      <FaWhatsapp size={22} aria-hidden="true" />
-    </a>
-  );
-}
-
 function Header() {
   const [open, setOpen] = useState(false);
   const [dropdown, setDropdown] = useState<string | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    typeof window !== "undefined" && window.localStorage.getItem("maxbee-theme") === "dark"
+      ? "dark"
+      : "light",
+  );
   const [location] = useLocation();
   const productsTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     setOpen(false);
     setDropdown(null);
   }, [location]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    window.localStorage.setItem("maxbee-theme", theme);
+  }, [theme]);
+  useEffect(() => {
+    if (!dropdown) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".nav-group")) setDropdown(null);
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    return () => document.removeEventListener("pointerdown", closeOnOutside);
+  }, [dropdown]);
   const openFromKeyboard = (name: string) => {
     setDropdown(name);
     window.requestAnimationFrame(() =>
@@ -346,12 +270,20 @@ function Header() {
             <div className="nav-group">
               <button
                 ref={productsTrigger}
+                type="button"
                 className={`nav-trigger ${location.startsWith("/products") ? "active" : ""}`}
                 aria-expanded={dropdown === "products"}
                 aria-controls="products-dropdown"
-                onClick={() =>
-                  setDropdown(dropdown === "products" ? null : "products")
-                }
+                aria-haspopup="true"
+                onClick={(event) => {
+                  // Keep the click local: the trigger only toggles the menu and
+                  // must never trigger navigation, scrolling or form submission.
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setDropdown((current) =>
+                    current === "products" ? null : "products",
+                  );
+                }}
                 onKeyDown={(event) => {
                   if (event.key === "ArrowDown") {
                     event.preventDefault();
@@ -369,13 +301,11 @@ function Header() {
                   data-dropdown="products"
                   aria-label="Product categories"
                 >
-                  <Link href="/products" className="dropdown-feature">
-                    All product categories <ArrowRight size={14} />
-                  </Link>
                   {categories.map((category) => (
                     <Link
-                      href={`/products?category=${category.slug}`}
+                      href={`/products/${category.slug}`}
                       key={category.slug}
+                      onClick={() => setDropdown(null)}
                     >
                       {category.name}
                     </Link>
@@ -390,16 +320,15 @@ function Header() {
               Catalogue
             </Link>
             <Link
-              href="/find-a-dealer"
-              className={location === "/find-a-dealer" ? "active" : ""}
+              href="/our-branches"
+              className={
+                location === "/our-branches" ||
+                location === "/find-a-dealer"
+                  ? "active"
+                  : ""
+              }
             >
-              Find a Dealer
-            </Link>
-            <Link
-              href="/find-your-pump"
-              className={location === "/find-your-pump" ? "active" : ""}
-            >
-              Find a Pump
+              Our Branches
             </Link>
             <Link
               href="/contact"
@@ -407,15 +336,20 @@ function Header() {
             >
               Contact Us
             </Link>
+            <a className="mobile-call-link" href="tel:9245104596">
+              <PhoneCall size={17} aria-hidden="true" /> Call 9245104596
+            </a>
           </div>
-          <a
-            className="header-phone"
-            href="tel:+919488353564"
-            aria-label="Call MAXBE Pumps at 94883 53564"
+          <SocialLinks className="header-socials" />
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
           >
-            <PhoneCall size={16} />
-            94883 53564
-          </a>
+            {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+          </button>
           <button
             className="menu-toggle"
             aria-label={open ? "Close navigation" : "Open navigation"}
@@ -439,70 +373,174 @@ function Footer() {
     <footer className="footer">
       <div className="container">
         <div className="footer-main">
-          <div>
+          <div className="footer-brand-col">
             <Brand footer />
-            <p>
-              MAXBE Industries, Coimbatore — pump categories and product details
-              from the public MAXBE reference website.
-            </p>
+            <p className="footer-tagline">Est. 1992 · The Low Voltage King</p>
             <SocialLinks className="footer-socials" />
           </div>
-          <div className="footer-col">
-            <h4>Our products</h4>
+          <div className="footer-col footer-links-col">
+            <h2>Our Products</h2>
             {categories.map((category) => (
               <Link
-                href={`/products?category=${category.slug}`}
+                href={`/products/${category.slug}`}
                 key={category.slug}
               >
-                {category.name}
+                <ChevronRight
+                  size={14}
+                  className="footer-arrow-icon"
+                  aria-hidden="true"
+                />
+                <span>{category.name}</span>
               </Link>
             ))}
-            <Link href="/products">All products</Link>
           </div>
-          <div className="footer-col">
-            <h4>Company</h4>
-            <Link href="/about">About Us</Link>
-            <Link href="/find-a-dealer">Find a Dealer</Link>
-            <Link href="/dealers">Become a Dealer</Link>
-            <Link href="/catalogue">Catalogue</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/find-your-pump">Guided pump finder</Link>
+          <div className="footer-col footer-links-col">
+            <h2>Company</h2>
+            <Link href="/about">
+              <ChevronRight
+                size={14}
+                className="footer-arrow-icon"
+                aria-hidden="true"
+              />
+              <span>About Us</span>
+            </Link>
+            <Link href="/our-branches">
+              <ChevronRight
+                size={14}
+                className="footer-arrow-icon"
+                aria-hidden="true"
+              />
+              <span>Our Branches</span>
+            </Link>
+            <Link href="/catalogue">
+              <ChevronRight
+                size={14}
+                className="footer-arrow-icon"
+                aria-hidden="true"
+              />
+              <span>Catalogue</span>
+            </Link>
+            <Link href="/contact">
+              <ChevronRight
+                size={14}
+                className="footer-arrow-icon"
+                aria-hidden="true"
+              />
+              <span>Contact Us</span>
+            </Link>
           </div>
           <div className="footer-col footer-contact">
-            <h4>Contact Us</h4>
-            <a href="tel:+919488353564">94883 53564</a>
-            <a href="tel:+919442573564">94425 73564</a>
-            <a href="tel:+914222654185">0422-2654185 (Factory)</a>
-            <address>
-              {factoryLocation.addressLines.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </address>
-            <a href={`mailto:${factoryLocation.email}`}>
-              {factoryLocation.email}
-            </a>
-            <span>{factoryLocation.businessHours}</span>
+            <h2>Contact Us</h2>
+            <span className="footer-contact-branch">Coimbatore</span>
+            {factoryLocation.coimbatorePhones.map((phone) => (
+              <a
+                className="footer-phone-link"
+                href={phone.href}
+                key={`footer-cbe-${phone.href}`}
+              >
+                <Phone
+                  size={14}
+                  className="footer-info-icon"
+                  aria-hidden="true"
+                />
+                <span>
+                  {phone.label === "Factory"
+                    ? `Factory: ${phone.value}`
+                    : phone.value}
+                </span>
+              </a>
+            ))}
+            <span className="footer-contact-branch">Bangalore</span>
+            {factoryLocation.bangalorePhones.map((phone) => (
+              <a
+                className="footer-phone-link"
+                href={phone.href}
+                key={`footer-blr-${phone.href}`}
+              >
+                <Phone
+                  size={14}
+                  className="footer-info-icon"
+                  aria-hidden="true"
+                />
+                <span>{phone.value}</span>
+              </a>
+            ))}
+          </div>
+          <div className="footer-col footer-branches">
+            <h2>Branch Locations</h2>
             <a
+              className="footer-branch-block"
               href={factoryMapPlaceUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Open Coimbatore Branch location in Google Maps"
             >
-              Get Directions <ArrowRight size={14} />
+              <MapPin
+                size={15}
+                className="footer-info-icon"
+                aria-hidden="true"
+              />
+              <address>
+                <strong>Coimbatore Branch:</strong>
+                {factoryLocation.addressLines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </address>
+            </a>
+            <a
+              className="footer-branch-block"
+              href={bangaloreMapPlaceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Bangalore Branch location in Google Maps"
+            >
+              <MapPin
+                size={15}
+                className="footer-info-icon"
+                aria-hidden="true"
+              />
+              <address>
+                <strong>Bangalore Branch:</strong>
+                {factoryLocation.bangaloreAddressLines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </address>
             </a>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>
-            © 2026 MAXBE Pumps | Developed and Maintained by Code Core Global
+          <div className="footer-bottom-contact">
+            <a
+              className="footer-bottom-link"
+              href={createMailtoUrl()}
+              onClick={(event) => openMailboxCompose(event)}
+            >
+              <Mail
+                size={15}
+                className="footer-info-icon"
+                aria-hidden="true"
+              />
+              <span>{factoryLocation.email}</span>
+            </a>
+            <span className="footer-bottom-sep" aria-hidden="true" />
+            <a
+              className="footer-bottom-link"
+              href="https://maxbeepumps.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Globe
+                size={15}
+                className="footer-info-icon"
+                aria-hidden="true"
+              />
+              <span>maxbeepumps.com</span>
+            </a>
+          </div>
+          <span className="footer-copyright">
+            © 2026 MAXBEE Pumps | Developed and Maintained by Code Core Global
             Hitech Solutions
           </span>
-          <a
-            href="https://www.maxbepumps.in"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            www.maxbepumps.in
-          </a>
         </div>
       </div>
     </footer>
@@ -511,7 +549,64 @@ function Footer() {
 
 function Shell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
+  const search = useSearch();
   const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      const timer = window.setTimeout(() => {
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+            block: "start",
+          });
+        }
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+
+    // Always open new routes and category views at the top instead of keeping
+    // the previous scroll position (e.g., when navigating from the footer).
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant" as ScrollBehavior,
+    });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    return undefined;
+  }, [location, search]);
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    const cursor = document.createElement("div");
+    cursor.className = "industrial-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cursor);
+    const move = (event: PointerEvent) => {
+      cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+      cursor.classList.add("is-visible");
+      cursor.classList.toggle("is-action", event.target instanceof Element && !!event.target.closest("a, button, input, select, textarea"));
+    };
+    const hide = () => cursor.classList.remove("is-visible");
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerleave", hide);
+    return () => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerleave", hide);
+      cursor.remove();
+    };
+  }, []);
   useEffect(() => {
     const main = mainRef.current;
     if (
@@ -526,17 +621,6 @@ function Shell({ children }: { children: ReactNode }) {
       ),
     );
     const revealTargets = targets.flatMap((target) => {
-      if (target.classList.contains("home-highlights")) {
-        const panel = target.querySelector<HTMLElement>(
-          ".home-highlights-grid",
-        );
-        return panel ? [panel] : [];
-      }
-      if (
-        target.matches("section") &&
-        target.querySelector(".home-highlights-grid")
-      )
-        return [];
       if (target.classList.contains("product-detail-section")) {
         return Array.from(
           target.querySelectorAll<HTMLElement>(
@@ -645,9 +729,9 @@ function Shell({ children }: { children: ReactNode }) {
         className={`water-background water-background--${waterScene}`}
         aria-hidden="true"
       />
+      <a className="skip-to-content" href="#main-content">Skip to content</a>
       <Header />
-      {routePath === "/" && <HomeSocialDock />}
-      <main key={location.split("?")[0]} ref={mainRef} className="page-route">
+      <main id="main-content" key={location.split("?")[0]} ref={mainRef} className="page-route">
         {children}
       </main>
       <Footer />
@@ -657,7 +741,7 @@ function Shell({ children }: { children: ReactNode }) {
 
 function Meta({ title, description }: { title: string; description: string }) {
   useEffect(() => {
-    document.title = `${title} | MAXBE Pumps`;
+    document.title = `${title} | MAXBEE Pumps`;
     let desc = document.querySelector('meta[name="description"]');
     if (!desc) {
       desc = document.createElement("meta");
@@ -676,7 +760,18 @@ function Eyebrow({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={`eyebrow ${className}`.trim()}>{children}</div>;
+  const topic =
+    typeof children === "string"
+      ? children
+          .toLowerCase()
+          .replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+          .replace(/\bMaxbee\b/g, "MAXBEE")
+      : children;
+  return <div className={`eyebrow ${className}`.trim()}>{topic}</div>;
+}
+
+function withoutTrailingFullStop(text: string) {
+  return text.replace(/\.+$/, "");
 }
 
 function CategoryIcon({ categorySlug }: { categorySlug: string }) {
@@ -706,7 +801,7 @@ function PageHero({
     <section className={`page-hero ${className}`.trim()}>
       <div className="container">
         <Eyebrow className={kickerClassName}>{kicker}</Eyebrow>
-        <h1>{title}</h1>
+        <h1>{withoutTrailingFullStop(title)}</h1>
         <p>{text}</p>
       </div>
     </section>
@@ -715,20 +810,22 @@ function PageHero({
 function CTA({
   title,
   text,
-  href = "/find-your-pump",
-  label = "Find your pump",
+  href = "/contact",
+  label = "Contact MAXBEE",
+  className = "",
 }: {
   title: string;
   text: string;
   href?: string;
   label?: string;
+  className?: string;
 }) {
   return (
-    <section className="band">
+    <section className={`band ${className}`.trim()}>
       <div className="container band-inner">
         <div>
           <Eyebrow>THE NEXT STEP</Eyebrow>
-          <h2>{title}</h2>
+          <h2>{withoutTrailingFullStop(title)}</h2>
           <p>{text}</p>
         </div>
         <Link className="btn" href={href}>
@@ -740,324 +837,251 @@ function CTA({
   );
 }
 
+function PromoVideoSection() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const manuallyPaused = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [volume, setVolume] = useState(70);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const frame = frameRef.current;
+    if (!video || !frame) return;
+    video.muted = true;
+    video.volume = 0.7;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.5 && !reducedMotion && !manuallyPaused.current) {
+          video.play().then(() => setMessage("")).catch(() => setMessage("Tap play to start the video."));
+        } else if (entry.intersectionRatio < 0.5) {
+          video.pause();
+        }
+      },
+      { threshold: [0, 0.5, 1] },
+    );
+    observer.observe(frame);
+    const onFullscreenChange = () => setFullscreen(document.fullscreenElement === frameRef.current);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+    };
+  }, []);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.14 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const togglePlay = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!video.paused) {
+      manuallyPaused.current = true;
+      video.pause();
+      return;
+    }
+    try {
+      manuallyPaused.current = false;
+      await video.play();
+      setMessage("");
+    } catch {
+      manuallyPaused.current = true;
+      setMessage("Playback could not start. Please try again.");
+    }
+  };
+
+  const toggleSound = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setMuted(video.muted);
+    if (!video.muted && video.volume === 0) {
+      video.volume = 0.7;
+      setVolume(70);
+    }
+  };
+
+  const setSoundLevel = (level: number) => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.volume = level / 100;
+    video.muted = level === 0;
+    setVolume(level);
+    setMuted(video.muted);
+  };
+
+  const toggleFullscreen = async () => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (frame.requestFullscreen) await frame.requestFullscreen();
+      else (videoRef.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void } | null)?.webkitEnterFullscreen?.();
+    } catch {
+      setMessage("Fullscreen is not available on this device.");
+    }
+  };
+
+  const formatTime = (time: number) => {
+    if (!Number.isFinite(time)) return "0:00";
+    return `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")}`;
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      className={`promo-video-section${isVisible ? " is-visible" : ""}`}
+      aria-labelledby="promo-video-title"
+    >
+      <div className="promo-video-inner">
+        <div className="promo-video-heading">
+          <span className="promo-motion-tag">MAXBEE</span>
+          <h2 id="promo-video-title">
+            Built <span className="promo-video-title-accent">To Keep</span>{" "}
+            Water Moving
+          </h2>
+          <p>
+            MAXBEE manufactures reliable Monoblock, Open Well, and Submersible
+            Pumps for agricultural, domestic, and industrial applications,
+            delivering dependable performance and durability.
+          </p>
+        </div>
+        <div className="promo-video-stage">
+          <div className="promo-video-frame" ref={frameRef}>
+          <video
+            ref={videoRef}
+            className="promo-video"
+            width={848}
+            height={480}
+            muted
+            playsInline
+            preload="metadata"
+            poster="/images/maxbee-monoblock-original.jpeg"
+            aria-label="MAXBEE promotional video"
+            onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+            onTimeUpdate={(event) => setProgress(event.currentTarget.currentTime)}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onVolumeChange={(event) => {
+              setMuted(event.currentTarget.muted);
+              setVolume(Math.round(event.currentTarget.volume * 100));
+            }}
+            onError={() => setMessage("The video could not be loaded. Please try again later.")}
+          >
+            <source src="/videos/maxbee-promo.mp4" type="video/mp4" />
+            Your browser does not support video playback.
+          </video>
+          <div className="promo-video-controls" aria-label="Video controls">
+            <button type="button" onClick={() => void togglePlay()} aria-label={playing ? "Pause video" : "Play video"}>
+              {playing ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}
+            </button>
+            <span className="promo-video-time">{formatTime(progress)} <span aria-hidden="true">/</span> {formatTime(duration)}</span>
+            <input
+              className="promo-video-progress"
+              type="range"
+              min="0"
+              max={duration || 1}
+              step="0.1"
+              value={Math.min(progress, duration || 1)}
+              aria-label="Video progress"
+              onChange={(event) => {
+                const time = Number(event.target.value);
+                if (videoRef.current) videoRef.current.currentTime = time;
+                setProgress(time);
+              }}
+            />
+            <button type="button" onClick={toggleSound} aria-label={muted ? "Turn sound on" : "Mute video"}>
+              {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+            </button>
+            <input
+              className="promo-video-volume"
+              type="range"
+              min="0"
+              max="100"
+              value={muted ? 0 : volume}
+              aria-label="Video volume"
+              onChange={(event) => setSoundLevel(Number(event.target.value))}
+            />
+            <button type="button" onClick={() => void toggleFullscreen()} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
+              {fullscreen ? <Minimize size={19} /> : <Maximize size={19} />}
+            </button>
+          </div>
+          {message && <p className="promo-video-message" role="status">{message}</p>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Home() {
   return (
     <>
       <Meta
-        title="MAXBE PUMPS — Reliable Pumps"
-        description="Explore MAXBE monoblock, open well submersible and V4 submersible pump products."
+        title="MAXBEE PUMPS — Reliable Pumps"
+        description="Explore MAXBEE monoblock, open well submersible and V4 submersible pump products."
       />
       <section className="hero" aria-label="Hero section">
         <div className="hero-inner animate-in">
           <div className="hero-copy">
-            <img
-              className="hero-brand-logo"
-              src="/assets/maxbe-logo-transparent.png"
-              alt="MAXBE PUMPS — Low Voltage King"
-              fetchPriority="high"
-            />
-            <h1>POWERING EVERY DROP WITH PERFORMANCE.</h1>
+            <span className="hero-kicker">Est. 1992 · The Low Voltage King</span>
+            <h1>Powering Every <span className="hero-highlight">Drop</span> With Performance</h1>
             <p>
-              Explore MAXBE’s low-voltage pumping solutions for agriculture,
+              Explore MAXBEE’s low-voltage pumping solutions for agriculture,
               irrigation, water management and industry. Discover our pump
               ranges or learn about the company behind them.
             </p>
             <div className="hero-actions">
-              <Link className="btn" href="/products">
-                Explore Our Products <ArrowRight size={16} />
-              </Link>
-              <Link
-                className="btn outline"
-                href="/about#company-history"
-                aria-label="See the MAXBE company history timeline"
-              >
-                See Our Journey <ArrowRight size={16} />
-              </Link>
-            </div>
-            <div className="hero-contact-strip">
-              <a href={`mailto:${factoryLocation.email}`}>
-                {factoryLocation.email}
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="https://www.maxbepumps.in"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                www.maxbepumps.in
-              </a>
-              <span aria-hidden="true">·</span>
-              <a href="tel:+919488353564">94883 53564</a>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section
-        className="home-highlights"
-        aria-label="Explore the MAXBE website"
-      >
-        <div className="container home-highlights-grid">
-          <div>
-            <strong>{products.length}</strong>
-            <span>listed pump models</span>
-          </div>
-          <div>
-            <strong>{categories.length}</strong>
-            <span>pump ranges</span>
-          </div>
-          <div>
-            <strong>Since 1992</strong>
-            <span>MAXBE Industries · Coimbatore</span>
-          </div>
-        </div>
-      </section>
-      <section className="section">
-        <div className="container section-head">
-          <div>
-            <Eyebrow>WHAT WE SUPPLY</Eyebrow>
-            <h2>Our Product Categories</h2>
-          </div>
-          <p>
-            Three pump ranges for water needs from domestic wells to deep
-            borewells and agricultural fields.
-          </p>
-        </div>
-        <div className="container tile-grid home-category-grid">
-          {categories.map((category) => {
-            const categoryProducts = products.filter(
-              (product) => product.categorySlug === category.slug,
-            );
-            const categoryGallery = productCategoryGallery[category.slug];
-            return (
-              <Link
-                href={`/products?category=${category.slug}`}
-                className="tile home-category-tile"
-                key={category.slug}
-              >
-                <h3>{categoryGallery.name}</h3>
-                <span className="home-category-visual" aria-hidden="true">
-                  <span className="home-category-orbit" />
-                  <span className="home-category-emblem">
-                    <CategoryIcon categorySlug={category.slug} />
-                  </span>
-                </span>
-                <span className="tile-num">
-                  {categoryProducts.length} listed models
-                </span>
-                <p>{category.description}</p>
-                <span className="category-browse">
-                  Browse This Range <ArrowRight size={15} />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-      <section className="section water-needs-section">
-        <div className="container">
-          <div className="water-needs-card">
-            <div className="water-needs-heading">
-              <Eyebrow>PUMP SELECTION MADE SIMPLE</Eyebrow>
-              <h2>Start with Your Water Needs</h2>
-              <p>
-                Choosing the right pumping solution starts with understanding
-                your water source, delivery requirements, and intended
-                application. These details help identify the most suitable
-                options for further technical evaluation.
-              </p>
-            </div>
-            <ul className="water-needs-list">
-              {[
-                {
-                  icon: Droplets,
-                  title: "Water source",
-                  description:
-                    "Borewell, open well, storage tank, or surface water.",
-                },
-                {
-                  icon: Factory,
-                  title: "Intended application",
-                  description:
-                    "Agriculture, irrigation, domestic water supply, or industrial use.",
-                },
-                {
-                  icon: Activity,
-                  title: "Delivery requirements",
-                  description:
-                    "Approximate height, distance, and required water flow.",
-                },
-                {
-                  icon: Zap,
-                  title: "Power availability",
-                  description:
-                    "Electrical supply and other relevant site requirements.",
-                },
-              ].map(({ icon: Icon, title, description }) => (
-                <li className="water-needs-item" key={title}>
-                  <span className="water-needs-icon">
-                    <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
-                  </span>
-                  <span>
-                    <strong>{title}</strong>
-                    <small>{description}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="water-needs-footer">
-              <p>
-                Share these details to make your product enquiry more useful.
-                Our team can help review your requirements and guide you toward
-                suitable products once the necessary technical specifications
-                have been verified.
-              </p>
-              <Link className="btn" href="/find-your-pump">
-                Find the Right Pump <ArrowRight size={16} />
+              <Link className="btn" href="/contact#contact-enquiry">
+                Send Enquiry <ArrowRight size={16} />
               </Link>
             </div>
           </div>
+          <figure className="hero-showroom">
+            <img
+              src="/images/maxbee-showroom.jpg"
+              alt="MAXBEE PUMPS showroom display with MAXBEE branding and pump products"
+              width={1024}
+              height={1024}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </figure>
         </div>
       </section>
-      <section className="section">
-        <div className="container section-head">
-          <div>
-            <Eyebrow>POPULAR MODELS</Eyebrow>
-            <h2>Featured Products</h2>
-          </div>
-          <p>
-            A selection from each category. Browse the full range and individual
-            model details.
-          </p>
-        </div>
-        <div className="container catalog-grid home-catalog-grid">
-          {[products[0], products[3], products[6]].map((product) => (
-            <ProductCard key={product.slug} product={product} />
-          ))}
-        </div>
-        <div className="container">
-          <Link className="btn products-all-link" href="/products">
-            View All Products <ArrowRight size={15} />
-          </Link>
-        </div>
-      </section>
-      <section className="section applications-section">
-        <div className="container section-head">
-          <div>
-            <Eyebrow>WHERE WATER MATTERS</Eyebrow>
-            <h2>Solutions for everyday applications.</h2>
-          </div>
-          <p>
-            Explore common water-use contexts and the questions that help shape
-            a product conversation.
-          </p>
-        </div>
-        <div className="container application-cards">
-          {[
-            [
-              "Agricultural irrigation",
-              "Explore water movement for fields and irrigation systems.",
-              "/applications/agriculture",
-            ],
-            [
-              "Residential water supply",
-              "Start with household storage, supply and daily water needs.",
-              "/applications/domestic",
-            ],
-            [
-              "Industrial Lite Duty Pumping",
-              "Review the published industrial lite-duty application for the MB-1HP model.",
-              "/products/maxbe-monoblock-1hp",
-            ],
-          ].map(([title, description, href]) => (
-            <Link href={href} className="application-card" key={title}>
-              <div>
-                <span>APPLICATION GUIDE</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <b>
-                  Explore application <ArrowRight size={15} />
-                </b>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="section why-section">
-        <div className="container home-company-intro">
-          <div className="home-company-copy">
-            <Eyebrow>WHO WE ARE</Eyebrow>
-            <h2>MAXBE INDUSTRIES — Coimbatore, since 1992</h2>
-            <p>
-              Established in 1992 in Coimbatore, MAXBE Industries manufactures
-              and supplies the MAXBE PUMPS brand.
-            </p>
-            <p>
-              The company’s product range includes monoblock pumps, open well
-              submersible pumps and slim 4-inch V4 submersible pumps.
-            </p>
-            <p>
-              The MAXBE website describes its pumps as designed for low-voltage
-              conditions common in rural and semi-urban areas.
-            </p>
-            <Link className="text-link" href="/about">
-              Discover MAXBE <ArrowRight size={15} />
-            </Link>
-          </div>
-        </div>
-        <div className="container section-head">
-          <div>
-            <Eyebrow>WHY MAXBE PUMPS</Eyebrow>
-            <h2>WHY CHOOSE MAXBE PUMPS?</h2>
-          </div>
-          <p>
-            Find listed pump ranges, review application guidance, and contact
-            MAXBE to confirm product information for your requirements.
-          </p>
-        </div>
-        <div className="container tile-grid why-maxbe-grid">
-          {[
-            {
-              icon: Droplets,
-              title: "Pump categories",
-              text: "Browse the listed monoblock, open well submersible, and V4 submersible ranges.",
-            },
-            {
-              icon: Search,
-              title: "Application guidance",
-              text: "Review water-source and application prompts before choosing a product.",
-            },
-            {
-              icon: Info,
-              title: "Product information",
-              text: "Compare published model details and confirm specifications with MAXBE.",
-            },
-          ].map(({ icon: Icon, title, text }) => {
-            return (
-              <article className="tile benefit-tile" key={title}>
-                <span className="why-maxbe-icon">
-                  <Icon size={22} aria-hidden="true" />
-                </span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-      <HomeFactoryLocation />
+      <PromoVideoSection />
       <CTA
-        title="Need a pump? Let’s find the right one for you."
-        text="Tell us about your application and water requirement. Contact MAXBE to check product information and availability."
-        href="/contact#enquiry-form"
-        label="Send an enquiry"
+        title="Need A Pump? Let’s Find The Right One For You"
+        text="Tell us about your application and water requirement. Contact MAXBEE to check product information and availability."
+        href="/contact"
+        label="Contact MAXBEE"
+        className="next-step-pump"
       />
-      <section className="section tight">
-        <div className="container notice">
-          <b>Product information.</b> Model names and specifications shown here
-          are reproduced from the public MAXBE reference website. Please confirm
-          current specifications and availability with MAXBE before purchase.
-        </div>
-      </section>
     </>
   );
 }
@@ -1065,32 +1089,32 @@ function Home() {
 function ProductCard({
   product,
   finderMatch,
+  showVisual = true,
 }: {
   product: ProductModel;
   finderMatch?: PumpMatch;
+  showVisual?: boolean;
 }) {
   const category = categoryBySlug(product.categorySlug);
   const whatsappUrl = createWhatsAppUrl(
-    `Hello MAXBE PUMPS, I am interested in the ${product.name} (Model: ${product.model}). Please share more details and pricing.`,
+    `Hello MAXBEE PUMPS, I am interested in the ${product.name} (Model: ${product.model}). Please share more details and pricing.`,
   );
   return (
     <article className="product-card">
-      <Link
-        href={`/products/${product.slug}`}
-        className="product-card-visual"
-        aria-label={`View ${product.name} ${product.model}`}
-      >
-        <div className="home-product-image product-visual-placeholder">
-          <span className="product-visual-mark" aria-hidden="true">
-            <Cog size={40} strokeWidth={1.4} />
-          </span>
-          <span className="product-visual-kicker">MAXBE PUMPS · MODEL</span>
-          <strong>{product.model}</strong>
-          <span className="product-visual-note">
-            Official product image not supplied
-          </span>
-        </div>
-      </Link>
+      {showVisual && (
+        <Link
+          href={`/products/${product.slug}`}
+          className="product-card-visual"
+        >
+          <div className="home-product-image product-visual-placeholder">
+            <span className="product-visual-mark" aria-hidden="true">
+              <Cog size={40} strokeWidth={1.4} />
+            </span>
+            <span className="product-visual-kicker">MAXBEE PUMPS · MODEL</span>
+            <strong>{product.model}</strong>
+          </div>
+        </Link>
+      )}
       <div className="product-body">
         <div className="category-kicker">
           {category?.icon} {category?.name}
@@ -1158,22 +1182,9 @@ function ProductCard({
   );
 }
 
-const requiredProductViews: ProductGalleryView["label"][] = [
-  "Top",
-  "Front",
-  "Left",
-  "Right",
-];
-
 function ProductGallery({ product }: { product: ProductModel }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const galleryViews =
-    product.galleryViews?.length &&
-    requiredProductViews.every((label) =>
-      product.galleryViews?.some((view) => view.label === label),
-    )
-      ? product.galleryViews
-      : null;
+  const galleryViews = product.galleryViews?.length ? product.galleryViews : null;
   const selectedView = galleryViews
     ? galleryViews[selectedIndex] ?? galleryViews[0]
     : null;
@@ -1216,52 +1227,12 @@ function ProductGallery({ product }: { product: ProductModel }) {
             <Cog size={52} strokeWidth={1.25} />
           </span>
           <span className="product-visual-kicker">
-            MAXBE PUMPS · {product.model}
+            MAXBEE PUMPS · {product.model}
           </span>
           <strong>{product.name}</strong>
-          <span className="product-visual-note">
-            Official product photography has not been supplied.
-          </span>
         </div>
       )}
     </figure>
-  );
-}
-
-function CategoryRangeNavigation({ currentSlug }: { currentSlug: string }) {
-  const currentIndex = categories.findIndex(
-    (category) => category.slug === currentSlug,
-  );
-  if (currentIndex < 0) return null;
-  const previous = categories[(currentIndex + categories.length - 1) % categories.length];
-  const next = categories[(currentIndex + 1) % categories.length];
-
-  return (
-    <nav className="category-range-navigation" aria-label="Product range navigation">
-      <a
-        href={`/products?category=${previous.slug}`}
-        aria-label={`Previous product range: ${previous.name}`}
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        <span>
-          <small>Previous range</small>
-          {previous.name}
-        </span>
-      </a>
-      <a className="category-range-all" href="/products">
-        All product ranges
-      </a>
-      <a
-        href={`/products?category=${next.slug}`}
-        aria-label={`Next product range: ${next.name}`}
-      >
-        <span>
-          <small>Next range</small>
-          {next.name}
-        </span>
-        <ArrowRight size={16} aria-hidden="true" />
-      </a>
-    </nav>
   );
 }
 
@@ -1291,7 +1262,7 @@ function Products() {
     <>
       <Meta
         title="Product Catalogue"
-        description="Browse MAXBE monoblock, open well submersible, and submersible pump models."
+        description="Browse MAXBEE monoblock, open well submersible, and submersible pump models."
       />
       <PageHero
         kicker="COMPLETE RANGE"
@@ -1300,9 +1271,6 @@ function Products() {
       />
       <section className="section product-listing-section">
         <div className="container">
-          {filter !== "all" && (
-            <CategoryRangeNavigation currentSlug={filter} />
-          )}
           <div className="catalog-tools">
             <label className="searchbox">
               <Search size={18} />
@@ -1337,52 +1305,35 @@ function Products() {
                 </button>
               ))}
             </div>
-            <p className="product-result-count" aria-live="polite">
-              {shown.length} {shown.length === 1 ? "product" : "products"}
-            </p>
-          </div>
-          <div className="catalog-grid">
-            {shown.length ? (
-              shown.map((product) => (
-                <ProductCard key={product.slug} product={product} />
-              ))
-            ) : (
-              <div className="empty">
-                No products match your search. Try another model or category.
-              </div>
+            {filter !== "monoblock" && filter !== "openwell" && filter !== "v4-submersible" && (
+              <p className="product-result-count" aria-live="polite">
+                {shown.length} {shown.length === 1 ? "product" : "products"}
+              </p>
             )}
           </div>
+          {filter === "monoblock" && <MonoblockVariationsSection />}
+          {filter === "openwell" && <OpenwellVariationsSection />}
+          {filter === "v4-submersible" && <SubmersibleVariationsSection />}
+          {filter !== "monoblock" && filter !== "openwell" && filter !== "v4-submersible" && (
+            <div className="catalog-grid">
+              {shown.length ? (
+                shown.map((product) => (
+                  <ProductCard
+                    key={product.slug}
+                    product={product}
+                    showVisual={true}
+                  />
+                ))
+              ) : (
+                <div className="empty">
+                  No products match your search. Try another model or category.
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
-      <DealerPrompt />
     </>
-  );
-}
-
-function DealerPrompt() {
-  return (
-    <section className="section dealer-prompt-section">
-      <div className="container dealer-prompt">
-        <img
-          className="dealer-prompt-image"
-          src="/images/dealer-partnership-handshake-new.jpg"
-          alt="Business partners shaking hands."
-          loading="lazy"
-          decoding="async"
-        />
-        <div>
-          <Eyebrow>DEALER ENQUIRIES</Eyebrow>
-          <h2>Interested in offering MAXBE pump ranges?</h2>
-          <p>
-            Share your business type, location and product interests to start a
-            discussion with the MAXBE team.
-          </p>
-        </div>
-        <Link className="btn" href="/dealers#enquiry-form">
-          Become a Dealer <ArrowRight size={16} />
-        </Link>
-      </div>
-    </section>
   );
 }
 
@@ -1398,7 +1349,7 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
       <>
         <Meta
           title={category.name}
-          description={`${category.name} pump models in the MAXBE product catalogue.`}
+          description={`${category.name} pump models in the MAXBEE product catalogue.`}
         />
         <PageHero
           kicker="PRODUCT RANGE"
@@ -1407,67 +1358,34 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
         />
         <section className="section category-product-range-section">
           <div className="container">
-            <CategoryRangeNavigation currentSlug={category.slug} />
-            <div className="category-range-heading">
-              <span className="category-icon">
-                <CategoryIcon categorySlug={category.slug} />
-              </span>
-              <div>
-                <Eyebrow>PRODUCT RANGE</Eyebrow>
-                <h2>{category.name}</h2>
-                <p>{category.description}</p>
+            {category.slug === "monoblock" && <MonoblockVariationsSection />}
+            {category.slug === "openwell" && <OpenwellVariationsSection />}
+            {category.slug === "v4-submersible" && <SubmersibleVariationsSection />}
+            {category.slug !== "monoblock" && category.slug !== "openwell" && category.slug !== "v4-submersible" && (
+              <div className="catalog-grid">
+                {categoryProducts.map((item) => (
+                  <ProductCard
+                    product={item}
+                    key={item.slug}
+                    showVisual={true}
+                  />
+                ))}
               </div>
-            </div>
-            <div className="catalog-grid">
-              {categoryProducts.map((item) => (
-                <ProductCard product={item} key={item.slug} />
-              ))}
-            </div>
+            )}
           </div>
         </section>
-        <DealerPrompt />
       </>
     );
   }
   const category = categoryBySlug(product.categorySlug);
   if (!category) return <NotFound />;
   const whatsappUrl = createWhatsAppUrl(
-    `Hello MAXBE PUMPS, I am interested in the ${product.name} (Model: ${product.model}). Please share more details and pricing.`,
+    `Hello MAXBEE PUMPS, I am interested in the ${product.name} (Model: ${product.model}). Please share more details and pricing.`,
   );
-  const [expandedAction, setExpandedAction] = useState<string | null>(null);
-  const expandedActionRef = useRef<string | null>(null);
-  const pendingTouchActivation = useRef<string | null>(null);
   const related = products.filter(
     (item) =>
       item.categorySlug === product.categorySlug && item.slug !== product.slug,
   );
-  const handleActionPointerDown = (
-    action: string,
-    pointerType: string,
-  ) => {
-    if (pointerType !== "touch") return;
-    if (expandedActionRef.current === action) {
-      pendingTouchActivation.current = null;
-      return;
-    }
-
-    expandedActionRef.current = action;
-    pendingTouchActivation.current = action;
-    setExpandedAction(action);
-  };
-  const handleActionBlur = (action: string) => {
-    if (expandedActionRef.current !== action) return;
-    expandedActionRef.current = null;
-    setExpandedAction(null);
-  };
-  const handleActionClick = (
-    event: MouseEvent<HTMLAnchorElement>,
-    action: string,
-  ) => {
-    if (pendingTouchActivation.current !== action) return;
-    pendingTouchActivation.current = null;
-    event.preventDefault();
-  };
   return (
     <>
       <Meta
@@ -1485,9 +1403,6 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
         <span>/</span>
         <span aria-current="page">{product.model}</span>
       </nav>
-      <div className="container product-detail-range-nav">
-        <CategoryRangeNavigation currentSlug={category.slug} />
-      </div>
       <section className="section product-detail-section">
         <div className="container product-detail-layout">
           <ProductGallery key={product.slug} product={product} />
@@ -1541,27 +1456,17 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
               )}
               <div className="product-detail-actions">
                 <a
-                  className={`btn whatsapp-enquiry product-action-icon-button action-whatsapp${expandedAction === "whatsapp" ? " is-expanded" : ""}`}
+                  className="btn whatsapp-enquiry product-action-icon-button action-whatsapp"
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onPointerDown={(event) =>
-                    handleActionPointerDown("whatsapp", event.pointerType)
-                  }
-                  onBlur={() => handleActionBlur("whatsapp")}
-                  onClick={(event) => handleActionClick(event, "whatsapp")}
                 >
                   <WhatsAppIcon size={18} />
                   <span className="product-action-label">WhatsApp Enquiry</span>
                 </a>
                 <a
-                  className={`btn outline product-action-icon-button action-call${expandedAction === "call" ? " is-expanded" : ""}`}
-                  href="tel:+919488353564"
-                  onPointerDown={(event) =>
-                    handleActionPointerDown("call", event.pointerType)
-                  }
-                  onBlur={() => handleActionBlur("call")}
-                  onClick={(event) => handleActionClick(event, "call")}
+                  className="btn outline product-action-icon-button action-call"
+                  href="tel:9245104596"
                 >
                   <PhoneCall size={16} aria-hidden="true" />
                   <span className="product-action-label">Call Us</span>
@@ -1571,15 +1476,10 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
                   aria-hidden="true"
                 />
                 <a
-                  className={`btn outline product-video-link product-video-button product-action-icon-button action-video${expandedAction === "video" ? " is-expanded" : ""}`}
+                  className="btn outline product-video-link product-video-button product-action-icon-button action-video"
                   href="https://youtu.be/oVi2zkgylWo?si=g3-Q_1wx1seD_iJB"
                   target="_blank"
                   rel="noopener noreferrer"
-                  onPointerDown={(event) =>
-                    handleActionPointerDown("video", event.pointerType)
-                  }
-                  onBlur={() => handleActionBlur("video")}
-                  onClick={(event) => handleActionClick(event, "video")}
                 >
                   <Play
                     size={16}
@@ -1592,10 +1492,6 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
                   </span>
                 </a>
               </div>
-              <p className="product-reference-note">
-                Specifications and product information are shown as published on
-                the public MAXBE reference website. Confirm before purchase.
-              </p>
             </article>
           </div>
         </div>
@@ -1614,7 +1510,6 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
           <ContactForm initialProduct={product.slug} />
         </div>
       </section>
-      <DealerPrompt />
       {related.length > 0 && (
         <section className="section related-products-section">
           <div className="container">
@@ -1641,89 +1536,97 @@ function Catalogue() {
   return (
     <>
       <Meta
-        title="MAXBE Product Catalogue"
-        description="Browse listed MAXBE pump ranges and check availability of the official product catalogue PDF."
+        title="MAXBEE Product Catalogue"
+        description="Browse listed MAXBEE pump ranges and check availability of the official product catalogue PDF."
       />
       <PageHero
-        kicker="PRODUCT RANGE"
-        title="MAXBE Catalogue"
+        kicker="Pumping Solutions"
+        title="MAXBEE Catalogue"
         text="Explore the pump categories currently listed on this website."
       />
       <section className="section catalogue-page">
         <div className="container">
           <div className="catalogue-download-panel">
-            <div className="catalogue-preview" aria-hidden="true">
-              <img src="/assets/maxbe-logo-transparent.png" alt="" loading="lazy" />
-              <span>PRODUCT RANGE</span>
-              <strong>Catalogue</strong>
-              <small>Official brochure not supplied</small>
-            </div>
+            {officialCataloguePdfUrl ? (
+              <a
+                className="catalogue-preview catalogue-brochure-preview"
+                href={officialCataloguePdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open MAXBEE Product Brochure PDF in a new tab"
+              >
+                <img
+                  src="/assets/maxbee-brochure-page-1.jpg"
+                  alt="MAXBEE Pumps Product Brochure — Page 1"
+                  width={3060}
+                  height={1980}
+                  decoding="async"
+                />
+                <img
+                  src="/assets/maxbee-brochure-page-2.jpg"
+                  alt="MAXBEE Pumps Product Brochure — Page 2"
+                  width={3060}
+                  height={1980}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            ) : (
+              <div className="catalogue-preview" aria-hidden="true">
+                <span className="catalogue-wordmark">MAXBEE</span>
+                <span>PRODUCT RANGE</span>
+                <strong>Catalogue</strong>
+                <small>Official brochure not supplied</small>
+              </div>
+            )}
             <div className="catalogue-download-copy">
               <Eyebrow>OFFICIAL PRODUCT BROCHURE</Eyebrow>
               <h2>
                 {officialCataloguePdfUrl
-                  ? "MAXBE Product Catalogue"
+                  ? "MAXBEE Product Catalogue"
                   : "Catalogue PDF currently unavailable"}
               </h2>
               <p>
                 {officialCataloguePdfUrl
-                  ? "Open or download the official MAXBE product catalogue."
-                  : "The official MAXBE brochure PDF has not been supplied for this website. No placeholder or generated file is presented as the brochure. Browse the listed pump ranges or contact MAXBE to request verified catalogue information."}
+                  ? "Open or download the official 2-page MAXBEE product brochure."
+                  : "The official MAXBEE brochure PDF has not been supplied for this website. No placeholder or generated file is presented as the brochure. Browse the listed pump ranges or contact MAXBEE to request verified catalogue information."}
               </p>
               {officialCataloguePdfUrl ? (
-                <a
-                  className="btn"
-                  href={officialCataloguePdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
-                >
-                  Download Catalogue PDF <ArrowRight size={16} />
-                </a>
+                <div className="catalogue-actions">
+                  <a
+                    className="btn"
+                    href={officialCataloguePdfUrl}
+                    download="MAXBEE_Product_Catalogue.pdf"
+                  >
+                    Download Catalogue PDF <ArrowRight size={16} />
+                  </a>
+                  <a
+                    className="btn outline"
+                    href={officialCataloguePdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open in New Tab <ArrowRight size={16} />
+                  </a>
+                </div>
               ) : (
                 <a
                   className="btn"
-                  href={`mailto:${factoryLocation.email}?subject=${encodeURIComponent("Request for MAXBE product catalogue")}`}
+                  href={createMailtoUrl("Request for MAXBEE product catalogue")}
+                  onClick={(event) =>
+                    openMailboxCompose(
+                      event,
+                      "Request for MAXBEE product catalogue",
+                    )
+                  }
                 >
                   Request Catalogue Availability <ArrowRight size={16} />
                 </a>
               )}
             </div>
           </div>
-          <div className="catalogue-page-grid">
-            {categories.map((category, index) => {
-              const categoryProducts = products.filter(
-                (product) => product.categorySlug === category.slug,
-              );
-              return (
-                <article className="catalogue-page-card" key={category.slug}>
-                  <div className="catalogue-range-visual" aria-hidden="true">
-                    <span>MAXBE PUMPS · RANGE / 0{index + 1}</span>
-                    <Droplets size={34} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <span className="catalogue-page-index">
-                      RANGE / 0{index + 1}
-                    </span>
-                    <h2>{category.name}</h2>
-                    <p>{category.description}</p>
-                    <p className="catalogue-model-count">
-                      {categoryProducts.length} listed models
-                    </p>
-                    <Link
-                      className="text-link"
-                      href={`/products?category=${category.slug}`}
-                    >
-                      Browse This Range <ArrowRight size={15} />
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
         </div>
       </section>
-      <DealerPrompt />
     </>
   );
 }
@@ -1734,7 +1637,7 @@ function Application({ kind }: { kind: "agriculture" | "domestic" }) {
     <>
       <Meta
         title={farm ? "Agricultural applications" : "Domestic applications"}
-        description={`Explore water-pump considerations for ${farm ? "agriculture and irrigation" : "household water management"} with MAXBE Pumps.`}
+        description={`Explore water-pump considerations for ${farm ? "agriculture and irrigation" : "household water management"} with MAXBEE Pumps.`}
       />
       <PageHero
         kicker={farm ? "APPLICATION · AGRICULTURE" : "APPLICATION · DOMESTIC"}
@@ -1790,20 +1693,20 @@ function Application({ kind }: { kind: "agriculture" | "domestic" }) {
                 : "Consider where water comes from, whether there is a tank or sump, and which floors or fixtures need supply. Approximate height and usage can help a qualified professional understand the setup."}
             </p>
             <p>
-              These pages offer general planning prompts only. MAXBE product
+              These pages offer general planning prompts only. MAXBEE product
               range and specifications are awaiting official confirmation.
             </p>
-            <Link href="/find-your-pump" className="btn">
-              Start the preliminary finder <ArrowRight size={15} />
+            <Link href="/contact" className="btn">
+              Contact MAXBEE <ArrowRight size={15} />
             </Link>
           </div>
         </div>
       </section>
-      <section className="section" style={{ background: "#f0ece2" }}>
+      <section className="section">
         <div className="container section-head">
           <div>
             <Eyebrow>THREE THINGS TO NOTE</Eyebrow>
-            <h2>Bring useful context to the conversation.</h2>
+            <h2>Bring Useful Context To The Conversation</h2>
           </div>
           <p>
             Unknown is a valid answer. A qualified professional should verify
@@ -1856,292 +1759,9 @@ function Application({ kind }: { kind: "agriculture" | "domestic" }) {
         </div>
       </section>
       <CTA
-        title="Take what you know. Leave the rest blank."
-        text="The finder accepts unknown flow and head values and offers only a preliminary category direction."
+        title="Take What You Know. Leave The Rest Blank"
+        text="Share your water source and requirements directly with MAXBEE for product guidance."
       />
-    </>
-  );
-}
-
-type FinderOption = [string, string, string];
-type FinderStep = {
-  title: string;
-  subtitle: string;
-  options: FinderOption[];
-};
-type FinderAnswers = Record<number, string>;
-
-const finderSteps: FinderStep[] = [
-  {
-    title: "What is the application?",
-    subtitle: "Choose the main use for this pump.",
-    options: [
-      ["agricultural", "Agricultural", "Farms and irrigation"],
-      ["domestic", "Domestic", "Household water supply"],
-      ["industrial", "Commercial", "Commercial and industrial water requirements"],
-      ["other", "Other", "A different or not-yet-defined application"],
-    ],
-  },
-  {
-    title: "Which pump category are you interested in?",
-    subtitle: "Choose a range, or select Not sure for help comparing.",
-    options: [
-      ["monoblock", "Monoblock Pumps", "Surface-mounted pump range"],
-      ["openwell", "Open Well Pumps", "For open well pump enquiries"],
-      [
-        "v4-submersible",
-        "Submersible Pumps",
-        "4-inch submersible pump range",
-      ],
-      ["unsure", "Not sure — help me choose", "Compare available information"],
-    ],
-  },
-  {
-    title: "What is your water source?",
-    subtitle: "Choose the closest match.",
-    options: [
-      ["open-well", "Open well", "Water from an open well"],
-      ["borewell", "Borewell", "Water from a borewell"],
-      ["water-tank", "Water tank", "Stored water"],
-      ["other", "Other", "Another or currently unknown source"],
-    ],
-  },
-  {
-    title: "What is your requirement?",
-    subtitle: "Choose the outcome you need the pump to support.",
-    options: [
-      ["irrigation", "Water for irrigation", "Farm or field water use"],
-      [
-        "domestic-supply",
-        "Domestic water supply",
-        "Water supply for a home",
-      ],
-      [
-        "industrial-supply",
-        "Industrial water supply",
-        "Water supply for industrial use",
-      ],
-      ["other", "Other", "Another or not-yet-defined requirement"],
-    ],
-  },
-  {
-    title: "What motor power are you considering?",
-    subtitle: "Choose an approximate horsepower, or leave this to MAXBE.",
-    options: [
-      ["0.5", "0.5 HP", "Half horsepower"],
-      ["1", "1 HP", "One horsepower"],
-      ["2", "2 HP", "Two horsepower"],
-      ["3", "3 HP", "Three horsepower"],
-      ["unsure", "Not sure", "Compare all listed motor powers"],
-    ],
-  },
-  {
-    title: "What head do you need?",
-    subtitle: "Select an approximate minimum head in metres, if known.",
-    options: [
-      ["15", "At least 15 m", "Minimum head you hope to achieve"],
-      ["30", "At least 30 m", "Minimum head you hope to achieve"],
-      ["60", "At least 60 m", "Minimum head you hope to achieve"],
-      ["61", "Above 60 m", "High head requirement"],
-      ["unsure", "Not sure", "Ask MAXBE to help confirm"],
-    ],
-  },
-  {
-    title: "What discharge do you need?",
-    subtitle: "Select an approximate minimum flow in litres per minute, if known.",
-    options: [
-      ["15", "At least 15 LPM", "Minimum flow you hope to achieve"],
-      ["30", "At least 30 LPM", "Minimum flow you hope to achieve"],
-      ["50", "At least 50 LPM", "Minimum flow you hope to achieve"],
-      ["61", "Above 60 LPM", "High flow requirement"],
-      ["unsure", "Not sure", "Ask MAXBE to help confirm"],
-    ],
-  },
-];
-
-function Finder() {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<FinderAnswers>({});
-  const [error, setError] = useState("");
-  const done = step >= finderSteps.length;
-  const current = finderSteps[Math.min(step, finderSteps.length - 1)];
-  const progress = done ? 100 : Math.round((step / finderSteps.length) * 100);
-  const finderCriteria: PumpFinderCriteria = {
-    application: answers[0] ?? "",
-    category: answers[1] ?? "",
-    source: answers[2] ?? "",
-    requirement: answers[3] ?? "",
-    horsepower: answers[4] ?? "",
-    head: answers[5] ?? "",
-    discharge: answers[6] ?? "",
-  };
-  const restart = () => {
-    setAnswers({});
-    setError("");
-    setStep(0);
-  };
-  const next = () => {
-    if (!answers[step]) {
-      setError("Choose an answer to continue.");
-      return;
-    }
-    setError("");
-    setStep(step + 1);
-  };
-  const matchingProducts = done ? findMatchingProducts(finderCriteria) : [];
-  const finderWhatsAppUrl = createWhatsAppUrl(
-    `Hello MAXBE PUMPS, I used the pump finder and need help confirming a suitable model. ${finderSteps
-      .map(
-        (item, index) =>
-          `${item.title} ${item.options.find(([value]) => value === answers[index])?.[1] ?? "Not sure"}`,
-      )
-      .join("; ")}. Please contact me for technical confirmation.`,
-  );
-
-  return (
-    <>
-      <Meta
-        title="Find your pump"
-        description="Answer questions about your pump use, type, motor power, head and discharge to compare MAXBE models using published information."
-      />
-      <PageHero
-        kicker="PRELIMINARY PRODUCT FINDER"
-        title="Find a pump for your water requirement."
-        text="Share your application, water source, pump type, motor power, head and flow needs. Results compare only the product information currently listed on this website."
-      />
-      <section className="section">
-        <div className="container finder">
-          <aside className="finder-rail">
-            <h3>Your pump requirements</h3>
-            <div className="progress-track">
-              <span style={{ width: `${progress}%` }} />
-            </div>
-            <p className="finder-progress-copy">
-              {done ? "Complete" : `STEP ${step + 1} OF ${finderSteps.length}`}{" "}
-              · {progress}%
-            </p>
-            <ol className="step-list">
-              {finderSteps.map((item, index) => (
-                <li
-                  className={index === step ? "current" : ""}
-                  key={item.title}
-                >
-                  <b>{index < step ? <Check size={13} /> : index + 1}</b>
-                  {item.title}
-                </li>
-              ))}
-            </ol>
-            <button
-              onClick={restart}
-              className="text-link"
-              style={{
-                background: "none",
-                border: 0,
-                cursor: "pointer",
-                color: "#F4B323",
-                padding: 0,
-                marginTop: 28,
-              }}
-            >
-              Restart finder <ArrowRight size={14} />
-            </button>
-          </aside>
-          <div className="finder-panel">
-            {!done ? (
-              <>
-                <Eyebrow>
-                  QUESTION {step + 1} / {finderSteps.length}
-                </Eyebrow>
-                <h2>{current.title}</h2>
-                <p>{current.subtitle}</p>
-                <div className="option-grid">
-                  {current.options.map(([value, label, detail]) => (
-                    <button
-                      key={value}
-                      onClick={() => {
-                        setAnswers({ ...answers, [step]: value });
-                        setError("");
-                      }}
-                      className={`option ${answers[step] === value ? "selected" : ""}`}
-                      aria-pressed={answers[step] === value}
-                    >
-                      <span>
-                        {label}
-                        <small>{detail}</small>
-                      </span>
-                      {answers[step] === value && <Check size={17} />}
-                    </button>
-                  ))}
-                </div>
-                {error && (
-                  <p role="alert" style={{ color: "#C91D28", marginTop: 15 }}>
-                    {error}
-                  </p>
-                )}
-                <div className="finder-actions">
-                  {step > 0 ? (
-                    <button
-                      className="btn outline"
-                      onClick={() => {
-                        setStep(step - 1);
-                        setError("");
-                      }}
-                    >
-                      <ArrowLeft size={15} /> Back
-                    </button>
-                  ) : (
-                    <span />
-                  )}
-                  <button className="btn" onClick={next}>
-                    Continue <ArrowRight size={15} />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <Eyebrow>CLOSEST MATCHES</Eyebrow>
-                <h2>Matching Pump Models</h2>
-                <p>
-                  These products are ranked by how closely their published
-                  information matches your answers. A missing or mismatched
-                  specification is called out on each result.
-                </p>
-                <div className="notice">
-                  The listed data does not include full pump curves or every
-                  model-specific flow specification. Results are preliminary
-                  comparisons, not a guarantee of pump suitability.{" "}
-                  <strong>
-                    Please contact MAXBE for technical confirmation.
-                  </strong>
-                </div>
-                <div className="catalog-grid finder-results">
-                  {matchingProducts.map((match) => (
-                    <ProductCard
-                      product={match.product}
-                      finderMatch={match}
-                      key={match.product.slug}
-                    />
-                  ))}
-                </div>
-                <div className="finder-actions">
-                  <button className="btn outline" onClick={restart}>
-                    Start again
-                  </button>
-                  <a
-                    className="btn whatsapp-enquiry"
-                    href={finderWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <WhatsAppIcon size={16} />
-                    Ask MAXBE on WhatsApp
-                  </a>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
     </>
   );
 }
@@ -2212,7 +1832,7 @@ function ContactForm({
       ? "Dealer enquiry"
       : selectedModel
         ? `Quote request: ${selectedModel.model}`
-        : "MAXBE Pumps enquiry";
+        : "MAXBEE Pumps enquiry";
     const details = [
       `Name: ${name}`,
       `Phone: ${phone}`,
@@ -2258,7 +1878,10 @@ function ContactForm({
       {notice && (
         <div className="notice" role="status">
           {notice} If no draft opens, email{" "}
-          <a href={`mailto:${factoryLocation.email}`}>
+          <a
+            href={createMailtoUrl()}
+            onClick={(event) => openMailboxCompose(event)}
+          >
             {factoryLocation.email}
           </a>
           .
@@ -2284,7 +1907,7 @@ function ContactForm({
             inputMode="tel"
             required
             autoComplete="tel"
-            placeholder="94883 53564"
+            placeholder="9245104596"
           />
         </div>
         {dealer && (
@@ -2475,58 +2098,46 @@ function Contact({ dealer = false }: { dealer?: boolean }) {
   return (
     <>
       <Meta
-        title={dealer ? "Dealer enquiry" : "Contact MAXBE INDUSTRIES"}
-        description="Contact MAXBE Industries in Coimbatore about pump products, quotations and factory directions."
+        title={dealer ? "Dealer enquiry" : "Contact MAXBEE INDUSTRIES"}
+        description="Contact MAXBEE Industries in Coimbatore about pump products, quotations and factory directions."
       />
-      <PageHero
-        kicker={dealer ? "DEALER NETWORK" : "GET IN TOUCH"}
-        className={dealer ? "" : "contact-page-hero"}
-        kickerClassName={dealer ? "" : "contact-page-kicker"}
-        title={dealer ? "Become a MAXBE Dealer" : "Contact Us"}
-        text={
-          dealer
-            ? "Share your business details and product interests with MAXBE."
-            : "Have questions about our motors or pumps? Request product information, discuss your requirements, or get in touch with our team."
-        }
-      />
-      {!dealer && <ContactFactoryLocation />}
-      <section className="section contact-enquiry-section" id="enquiry-form">
-        <div className="container contact-layout">
-          <div className="contact-intro">
-            {dealer && <Eyebrow>DEALER ENQUIRY</Eyebrow>}
-            <h2>
-              {dealer ? "Tell us about your business." : "Send an Enquiry"}
-            </h2>
-            <p>
-              {dealer
-                ? "Interested in becoming a Maxbe Pumps dealer? Share your business details, location, and product interests so our team can understand your requirements and discuss potential dealership opportunities."
-                : "We usually respond during business hours. Select a product model if you would like to include it in your message."}
-            </p>
-            <div className="notice contact-enquiry-notice">
-              <Info size={18} aria-hidden="true" />
-              <span>
-                This form prepares an email draft using your device’s email
-                application. The website does not send or store enquiries.
-              </span>
+      {!dealer && <ContactUsSection />}
+      {dealer && (
+        <>
+          <PageHero
+            kicker="DEALER NETWORK"
+            title="Become a MAXBEE Dealer"
+            text="Share your business details and product interests with MAXBEE."
+          />
+          <section className="section contact-enquiry-section" id="enquiry-form">
+            <div className="container contact-layout">
+              <div className="contact-intro">
+                <Eyebrow>DEALER ENQUIRY</Eyebrow>
+                <h2>Tell Us About Your Business</h2>
+                <p>
+                  Interested in becoming a MAXBEE Pumps dealer? Share your business
+                  details, location, and product interests so our team can
+                  understand your requirements and discuss potential dealership
+                  opportunities.
+                </p>
+                <a
+                  className="dealer-contact-whatsapp"
+                  href={createWhatsAppUrl(
+                    "Hello MAXBEE PUMPS, I would like to discuss a potential dealership opportunity.",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <WhatsAppIcon size={18} />
+                  Enquire About Dealership on WhatsApp
+                </a>
+                <SocialLinks className="contact-social-links" />
+              </div>
+              <ContactForm dealer={dealer} initialProduct={initialProduct} />
             </div>
-            {dealer && (
-              <a
-                className="dealer-contact-whatsapp"
-                href={createWhatsAppUrl(
-                  "Hello MAXBE PUMPS, I would like to discuss a potential dealership opportunity.",
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <WhatsAppIcon size={18} />
-                Enquire About Dealership on WhatsApp
-              </a>
-            )}
-            <SocialLinks className="contact-social-links" />
-          </div>
-          <ContactForm dealer={dealer} initialProduct={initialProduct} />
-        </div>
-      </section>
+          </section>
+        </>
+      )}
     </>
   );
 }
@@ -2536,28 +2147,28 @@ function Resources() {
     <>
       <Meta
         title="Support & resources"
-        description="Official MAXBE support documents have not been supplied. Find honest guidance and next steps."
+        description="Official MAXBEE support documents have not been supplied. Find honest guidance and next steps."
       />
       <PageHero
         kicker="SUPPORT & RESOURCES"
-        title="Useful guidance, without imaginary downloads."
+        title="Useful Guidance, Without Imaginary Downloads"
         text="No official manuals, product sheets, warranty documents or technical downloads have been supplied. This page keeps that status clear."
       />
       <section className="section">
         <div className="container">
           <div className="notice">
-            There are currently no official MAXBE documents available on this
+            There are currently no official MAXBEE documents available on this
             website. We will not present placeholder files as downloads.
           </div>
           <div style={{ marginTop: 48 }} className="section-head">
             <div>
               <Eyebrow>BEFORE PRODUCT SELECTION</Eyebrow>
               <h2>
-                Details worth gathering before you speak with a professional.
+                Details Worth Gathering Before You Speak With A Professional
               </h2>
             </div>
             <p>
-              These prompts are general planning guidance, not MAXBE product
+              These prompts are general planning guidance, not MAXBEE product
               specifications or engineering recommendations.
             </p>
           </div>
@@ -2602,8 +2213,8 @@ function Resources() {
             ))}
           </div>
           <div style={{ marginTop: 50 }}>
-            <Link className="btn" href="/find-your-pump">
-              Open the preliminary finder <ArrowRight size={15} />
+            <Link className="btn" href="/contact">
+              Contact MAXBEE <ArrowRight size={15} />
             </Link>
           </div>
         </div>
@@ -2619,6 +2230,83 @@ function Resources() {
 }
 
 function CompanyHistoryTimeline() {
+  const timelineRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return;
+    const milestones = Array.from(
+      timeline.querySelectorAll<HTMLElement>(".company-journey-milestone"),
+    );
+    timeline.classList.add("journey-enhanced");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      timeline.style.setProperty("--journey-progress", "1");
+      milestones.forEach((milestone) => milestone.classList.add("is-active"));
+      return () => {
+        timeline.classList.remove("journey-enhanced");
+        milestones.forEach((milestone) =>
+          milestone.classList.remove("is-active"),
+        );
+        timeline.style.removeProperty("--journey-progress");
+      };
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = timeline.getBoundingClientRect();
+      const viewport = window.innerHeight;
+      // Begin as the timeline enters 85% of the viewport and finish when its
+      // bottom reaches 88% of the viewport, so every milestone is active while
+      // the timeline is still fully on screen.
+      const startLine = viewport * 0.85;
+      const endLine = viewport * 0.88;
+      const range = Math.max(1, rect.height + startLine - endLine);
+      const progress = Math.min(
+        1,
+        Math.max(0, (startLine - rect.top) / range),
+      );
+      timeline.style.setProperty("--journey-progress", progress.toFixed(4));
+      const horizontal = !window.matchMedia("(max-width: 760px)").matches;
+      const lineStart = horizontal ? rect.width * 0.08 : 8;
+      const lineEnd = horizontal ? rect.width * 0.92 : rect.height - 8;
+      const lineLength = Math.max(1, lineEnd - lineStart);
+      milestones.forEach((milestone) => {
+        const node = milestone.querySelector<HTMLElement>(
+          ".company-journey-node",
+        );
+        if (!node) return;
+        const center = horizontal
+          ? milestone.offsetLeft + node.offsetLeft + node.offsetWidth / 2
+          : milestone.offsetTop + node.offsetTop + node.offsetHeight / 2;
+        const threshold = Math.min(
+          1,
+          Math.max(0, (center - lineStart) / lineLength),
+        );
+        const active = milestone.classList.contains("is-active");
+        if (!active && progress >= threshold - 0.002)
+          milestone.classList.add("is-active");
+        else if (active && progress < threshold - 0.03)
+          milestone.classList.remove("is-active");
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      timeline.classList.remove("journey-enhanced");
+      milestones.forEach((milestone) =>
+        milestone.classList.remove("is-active"),
+      );
+      timeline.style.removeProperty("--journey-progress");
+    };
+  }, []);
+
   return (
     <section
       className="section company-history-section"
@@ -2634,11 +2322,11 @@ function CompanyHistoryTimeline() {
             </h2>
           </div>
           <p>
-            A chronological journey through MAXBE company and dealer network
+            A chronological journey through MAXBEE company and dealer network
             milestones.
           </p>
         </div>
-        <ol className="company-journey-timeline">
+        <ol className="company-journey-timeline" ref={timelineRef}>
           {companyHistoryMilestones.map((milestone) => {
             const Icon = milestone.icon;
             return (
@@ -2660,167 +2348,147 @@ function CompanyHistoryTimeline() {
   );
 }
 
+function MissionVisionSection() {
+  const stackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack) return;
+    const rows = Array.from(
+      stack.querySelectorAll<HTMLElement>(".mission-vision-row"),
+    );
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      rows.forEach((row) => row.classList.add("is-visible"));
+      return;
+    }
+    stack.classList.add("is-enhanced");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" },
+    );
+    rows.forEach((row) => observer.observe(row));
+    return () => {
+      observer.disconnect();
+      stack.classList.remove("is-enhanced");
+      rows.forEach((row) => row.classList.remove("is-visible"));
+    };
+  }, []);
+
+  return (
+    <section
+      className="section about-values-section"
+      aria-labelledby="mission-vision-title"
+    >
+      <div className="container">
+        <div className="mission-vision-head">
+          <h2 id="mission-vision-title">
+            Our Mission <span className="mission-vision-amp">&amp;</span> Vision
+          </h2>
+        </div>
+        <div className="mission-vision-stack" ref={stackRef}>
+          <article className="mission-vision-row mission-vision-row--mission">
+            <figure className="mission-vision-figure">
+              <img
+                src="/images/field-irrigation.jpg"
+                alt="Water flowing from an irrigation pipe into a field"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <div className="mission-vision-panel">
+              <span className="mission-vision-label">Our Mission</span>
+              <h3>Pump options for water needs</h3>
+              <p>
+                The ranges listed on this website include Monoblock Pumps, Open
+                Well Pumps, and Submersible Pumps for the applications described
+                in the published product information.
+              </p>
+            </div>
+          </article>
+          <article className="mission-vision-row mission-vision-row--vision">
+            <div className="mission-vision-panel">
+              <span className="mission-vision-label">Our Vision</span>
+              <h3>A clear next step</h3>
+              <p>
+                Review the available ranges and published model details, then
+                contact MAXBEE to confirm product fit and current availability.
+              </p>
+            </div>
+            <figure className="mission-vision-figure">
+              <img
+                src="/images/maxbe-hero-industrial-pumps.jpg"
+                alt="MAXBEE industrial pump range"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function About() {
   useEffect(() => {
     if (window.location.hash !== "#company-history") return;
 
-    const frame = window.requestAnimationFrame(() => {
+    // Wait for the route to paint before scrolling so the timeline's
+    // scroll-driven milestones animate while the section comes into view.
+    const timer = window.setTimeout(() => {
       document.getElementById("company-history")?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
           : "smooth",
         block: "start",
       });
-    });
+    }, 90);
 
-    return () => window.cancelAnimationFrame(frame);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
     <>
       <Meta
-        title="About MAXBE"
-        description="Learn about MAXBE Industries, its Coimbatore beginnings and pump product ranges."
+        title="About MAXBEE"
+        description="Learn about MAXBEE Industries, its Coimbatore beginnings and pump product ranges."
       />
       <PageHero
         kicker="OUR STORY"
-        title="About MAXBE PUMPS"
-        text="Learn about MAXBE Industries, its Coimbatore roots, and the pump categories listed on this website."
+        title="About MAXBEE Pumps"
+        text="Learn about MAXBEE Industries, its Coimbatore roots, and the pump categories listed on this website."
       />
       <section className="section about-story-section">
         <div className="container about-story-layout">
           <div className="story-copy about-story-copy">
             <Eyebrow>WHO WE ARE</Eyebrow>
-            <h2>MAXBE INDUSTRIES — Coimbatore, since 1992</h2>
+            <h2>
+              <span className="about-story-brand-white">MAXBEE Industries</span>{" "}
+              — Coimbatore, Since 1992
+            </h2>
             <p>
-              Established in 1992 in Coimbatore, MAXBE Industries manufactures
-              and supplies the MAXBE PUMPS brand.
+              Established in 1992 in Coimbatore, MAXBEE Industries manufactures
+              and supplies the MAXBEE PUMPS brand. The company’s product range
+              includes Monoblock Pumps, Open Well Pumps, and Submersible Pumps,
+              designed for low-voltage conditions common in rural and semi-urban
+              areas.
             </p>
-            <p>
-              The company’s product range includes monoblock pumps, open well
-              submersible pumps and slim 4-inch V4 submersible pumps.
-            </p>
-            <p>
-              The MAXBE website describes its pumps as designed for low-voltage
-              conditions common in rural and semi-urban areas.
-            </p>
-            <Link className="text-link" href="/products">
-              Browse Our Products <ArrowRight size={15} />
-            </Link>
           </div>
         </div>
       </section>
       <CompanyHistoryTimeline />
-      <section className="section about-values-section">
-        <div className="container split">
-          <article className="story-panel">
-            <Eyebrow>OUR MISSION</Eyebrow>
-            <h3>Pump options for water needs</h3>
-            <p>
-              The ranges listed on this website include monoblock, open well
-              submersible and submersible pumps for the applications
-              described in the published product information.
-            </p>
-          </article>
-          <article className="story-panel">
-            <Eyebrow>OUR VISION</Eyebrow>
-            <h3>A clear next step</h3>
-            <p>
-              Review the available ranges and published model details, then
-              contact MAXBE to confirm product fit and current availability.
-            </p>
-          </article>
-        </div>
-      </section>
-      <section className="section about-standard-section">
-        <div className="container section-head">
-          <div>
-            <Eyebrow>OUR PROCESS</Eyebrow>
-            <h2>How to Explore the Range</h2>
-          </div>
-          <p>
-            A practical path from your water requirement to a product enquiry.
-          </p>
-        </div>
-        <div className="container tile-grid">
-          {[
-            [
-              "Define your need",
-              "Note your water source, intended use and delivery requirement.",
-            ],
-            [
-              "Compare ranges",
-              "Browse the listed categories and published model information.",
-            ],
-            [
-              "Confirm product fit",
-              "Ask MAXBE to verify technical details for your application.",
-            ],
-            [
-              "Check availability",
-              "Contact MAXBE directly for current availability and dealer details.",
-            ],
-          ].map(([title, text]) => (
-            <article className="tile" key={title}>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="section about-range-section">
-        <div className="container section-head">
-          <div>
-            <Eyebrow>PRODUCT RANGE</Eyebrow>
-            <h2>Explore MAXBE pump categories</h2>
-          </div>
-          <p>
-            Browse the categories and listed models; confirm current
-            specifications and availability with MAXBE.
-          </p>
-        </div>
-        <div className="container about-range-grid">
-          {categories.map((category) => (
-            <Link
-              className="about-range-card"
-              href={`/products?category=${category.slug}`}
-              key={category.slug}
-            >
-              <span>
-                <CategoryIcon categorySlug={category.slug} />
-              </span>
-              <h3>{category.name}</h3>
-              <p>{category.description}</p>
-              <b>
-                Browse range <ArrowRight size={15} />
-              </b>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="section about-dealer-section">
-        <div className="container about-dealer-card">
-          <div>
-            <Eyebrow>DEALER NETWORK</Eyebrow>
-            <h2>Ask about dealer availability in your area</h2>
-            <p>
-              MAXBE does not currently publish a verified dealer directory.
-              Contact our team and we will help confirm dealer availability for
-              your location.
-            </p>
-          </div>
-          <Link className="btn" href="/find-a-dealer">
-            Dealer Enquiry <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
-      <HomeFactoryLocation />
-      <CTA
-        title="Ready to find the right pump?"
-        text="Contact MAXBE about a product or application."
-        href="/contact"
-        label="Contact Us"
-      />
+      <MissionVisionSection />
+      <ExploreRangeProcessSection />
     </>
   );
 }
@@ -2830,15 +2498,15 @@ function NotFound() {
     <>
       <Meta
         title="Page not found"
-        description="The requested MAXBE Pumps page could not be found."
+        description="The requested MAXBEE Pumps page could not be found."
       />
       <div className="notfound">
         <div>
           <div className="eyebrow" style={{ justifyContent: "center" }}>
-            PAGE NOT FOUND
+            Page Not Found
           </div>
           <h1>404</h1>
-          <p>This route has no water in it. Let’s get you back on track.</p>
+          <p>The requested page could not be found.</p>
           <Link className="btn" href="/">
             Back to home <ArrowRight size={15} />
           </Link>
@@ -2848,62 +2516,67 @@ function NotFound() {
   );
 }
 
-function DealerFinder() {
+function Branches() {
   return (
     <>
       <Meta
-        title="Find a MAXBE Dealer"
-        description="Contact MAXBE directly to confirm dealer availability in your area."
+        title="Our Branches"
+        description="MAXBEE Pumps branch network."
       />
       <PageHero
-        kicker="DEALER NETWORK"
-        title="Find a MAXBE Dealer"
-        text="Contact the MAXBE team to confirm current dealer availability for your area."
-        className="dealer-enquiry-hero"
+        kicker="MAXBEE Network"
+        title="Our Branches"
+        text="Explore our MAXBEE branches in Coimbatore and Bangalore."
       />
-      <section className="section dealer-finder-section">
-        <div className="container dealer-finder-card">
-          <div className="dealer-enquiry-copy">
-            <Eyebrow>DEALER INFORMATION</Eyebrow>
-            <h2>Dealer availability enquiry</h2>
-            <p>
-              A verified public dealer directory is not currently available.
-              Contact MAXBE Industries to check dealer availability in your
-              area. The details shown here are for MAXBE, not a local dealer.
-            </p>
-            <a
-              className="btn"
-              href={`mailto:${factoryLocation.email}?subject=${encodeURIComponent("Dealer availability enquiry")}`}
-            >
-              <MessageCircle size={16} aria-hidden="true" />
-              Enquire by Email
-            </a>
-          </div>
-          <div className="dealer-finder-contact">
-            <strong>Contact MAXBE Industries</strong>
-            {factoryLocation.phones.map((phone) => (
-              <a href={phone.href} key={phone.href}>
-                <PhoneCall size={18} aria-hidden="true" />
-                <span>{phone.value}</span>
-              </a>
+      <section
+        className="section branches-page"
+        aria-label="MAXBEE Branch Locations"
+      >
+        <div className="container branches-page-inner">
+          <div className="branches-grid">
+            {[
+              {
+                id: "coimbatore",
+                city: "Coimbatore",
+                type: "Main Office",
+                address: factoryLocation.address,
+                phones: factoryLocation.coimbatorePhones,
+              },
+              {
+                id: "bangalore",
+                city: "Bangalore",
+                type: "Branch",
+                address: factoryLocation.bangaloreAddress,
+                phones: factoryLocation.bangalorePhones,
+              },
+            ].map((branch) => (
+              <article className="tile branch-card" key={branch.id}>
+                <span className="tile-num">{branch.type}</span>
+                <h2>{branch.city}</h2>
+                <p>{branch.address}</p>
+                <p className="branch-card-contact">
+                  <span className="branch-card-phones">
+                    {branch.phones.map((phone, index) => (
+                      <span key={`${branch.id}-${phone.href}`}>
+                        {index > 0 && " · "}
+                        <a href={phone.href}>
+                          {phone.label === "Factory"
+                            ? `Factory: ${phone.value}`
+                            : phone.value}
+                        </a>
+                      </span>
+                    ))}
+                  </span>
+                  <span>{factoryLocation.email}</span>
+                </p>
+                <Link
+                  className="text-link"
+                  href={`/contact?branch=${branch.id}#branch-${branch.id}`}
+                >
+                  Contact MAXBEE <ArrowRight size={15} />
+                </Link>
+              </article>
             ))}
-            <a href={`mailto:${factoryLocation.email}`}>
-              <MessageCircle size={18} aria-hidden="true" />
-              {factoryLocation.email}
-            </a>
-            <address>
-              {factoryLocation.addressLines.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </address>
-            <a
-              href={factoryDirectionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Navigation size={18} aria-hidden="true" />
-              Directions to MAXBE Industries
-            </a>
           </div>
         </div>
       </section>
@@ -2912,8 +2585,6 @@ function DealerFinder() {
 }
 
 function App() {
-  const [location] = useLocation();
-
   return (
     <>
       <Shell>
@@ -2922,19 +2593,14 @@ function App() {
           <Route path="/products" component={Products} />
           <Route path="/products/:slug" component={ProductDetail} />
           <Route path="/catalogue" component={Catalogue} />
-          <Route
-            path="/catalogue-dashboard"
-            component={ProductCatalogueDashboard}
-          />
           <Route path="/applications/agriculture">
             <Application kind="agriculture" />
           </Route>
           <Route path="/applications/domestic">
             <Application kind="domestic" />
           </Route>
-          <Route path="/find-your-pump" component={Finder} />
-          <Route path="/find-a-dealer" component={DealerFinder} />
-          <Route path="/support/resources" component={Resources} />
+          <Route path="/find-a-dealer" component={Branches} />
+          <Route path="/our-branches" component={Branches} />
           <Route path="/dealers">
             <Contact dealer />
           </Route>
@@ -2944,7 +2610,6 @@ function App() {
           </Route>
           <Route component={NotFound} />
         </Switch>
-        {location === "/contact" && <WhatsAppFloatingButton />}
       </Shell>
     </>
   );

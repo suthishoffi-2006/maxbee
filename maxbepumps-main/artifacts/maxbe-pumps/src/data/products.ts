@@ -58,7 +58,7 @@ export const categories: ProductCategory[] = [
 export const products: ProductModel[] = [
   {
     slug: 'maxbe-monoblock-0-5hp',
-    name: 'MAXBE Monoblock Pump',
+    name: 'MAXBEE Monoblock Pump',
     model: 'MB-0.5HP',
     categorySlug: 'monoblock',
     description: 'Compact self-priming monoblock pump for domestic water supply, garden irrigation and small-scale agriculture.',
@@ -81,7 +81,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-monoblock-1hp',
-    name: 'MAXBE Monoblock Pump',
+    name: 'MAXBEE Monoblock Pump',
     model: 'MB-1HP',
     categorySlug: 'monoblock',
     description: 'A single-phase monoblock pump for medium-duty household and agricultural water use.',
@@ -104,7 +104,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-monoblock-2hp',
-    name: 'MAXBE Monoblock Pump',
+    name: 'MAXBEE Monoblock Pump',
     model: 'MB-2HP',
     categorySlug: 'monoblock',
     description: 'A 2 HP monoblock pump for agriculture, irrigation and industrial fluid transfer.',
@@ -113,7 +113,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-openwell-0-5hp',
-    name: 'MAXBE Open Well Submersible Pump',
+    name: 'MAXBEE Open Well Submersible Pump',
     model: 'OW-0.5HP',
     categorySlug: 'openwell',
     description: 'A single-phase submersible pump for open wells, sump pits and rainwater harvesting tanks.',
@@ -136,7 +136,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-openwell-1hp',
-    name: 'MAXBE Open Well Submersible Pump',
+    name: 'MAXBEE Open Well Submersible Pump',
     model: 'OW-1HP',
     categorySlug: 'openwell',
     description: 'A 1 HP open well submersible pump for medium-depth wells and agricultural sump applications.',
@@ -145,7 +145,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-openwell-2hp',
-    name: 'MAXBE Open Well Submersible Pump',
+    name: 'MAXBEE Open Well Submersible Pump',
     model: 'OW-2HP',
     categorySlug: 'openwell',
     description: 'A 2 HP open well submersible pump for deep wells and heavy agricultural irrigation.',
@@ -154,7 +154,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-v4-submersible-1hp',
-    name: 'MAXBE V4 Submersible Pump',
+    name: 'MAXBEE V4 Submersible Pump',
     model: 'V4-1HP',
     categorySlug: 'v4-submersible',
     description: 'A 4-inch borewell submersible pump for deep installations.',
@@ -178,7 +178,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-v4-submersible-2hp',
-    name: 'MAXBE V4 Submersible Pump',
+    name: 'MAXBEE V4 Submersible Pump',
     model: 'V4-2HP',
     categorySlug: 'v4-submersible',
     description: 'A 2 HP V4 borewell submersible pump for deep, high-head agricultural and residential applications.',
@@ -187,7 +187,7 @@ export const products: ProductModel[] = [
   },
   {
     slug: 'maxbe-v4-submersible-3hp',
-    name: 'MAXBE V4 Submersible Pump',
+    name: 'MAXBEE V4 Submersible Pump',
     model: 'V4-3HP',
     categorySlug: 'v4-submersible',
     description: 'A 3 HP V4 submersible pump for high-demand deep borewell applications.',

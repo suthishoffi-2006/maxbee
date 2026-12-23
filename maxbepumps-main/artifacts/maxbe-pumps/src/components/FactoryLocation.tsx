@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  Clock,
   ExternalLink,
   Mail,
   MapPin,
@@ -8,11 +9,13 @@ import {
 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import {
+  createMailtoUrl,
   createWhatsAppUrl,
   factoryDirectionsUrl,
   factoryLocation,
   factoryMapEmbedUrl,
   factoryMapPlaceUrl,
+  openMailboxCompose,
 } from '../data/factory';
 
 export function FactoryContactDetails({
@@ -24,8 +27,8 @@ export function FactoryContactDetails({
     <div className="factory-contact-details">
       {showCompanySummary && (
         <p className="factory-company-summary">
-          Established in 1992 in Coimbatore, MAXBE Industries manufactures and
-          supplies the MAXBE PUMPS brand. The company’s product range includes
+          Established in 1992 in Coimbatore, MAXBEE Industries manufactures and
+          supplies the MAXBEE PUMPS brand. The company’s product range includes
           monoblock pumps, open well submersible pumps and slim 4-inch V4
           submersible pumps, designed for low-voltage conditions common in rural
           and semi-urban areas.
@@ -33,34 +36,68 @@ export function FactoryContactDetails({
       )}
       <div className="factory-contact-name">
         <MapPin size={19} aria-hidden="true" />
-        <h3>{factoryLocation.name}</h3>
+        <h3>Our Factory – Coimbatore &amp; Bangalore</h3>
       </div>
       <div className="factory-contact-row">
         <MapPin size={17} aria-hidden="true" />
         <address>
+          <strong>Coimbatore Address:</strong>
           {factoryLocation.addressLines.map((line) => (
             <span key={line}>{line}</span>
           ))}
         </address>
       </div>
       <div className="factory-contact-row">
-        <Phone size={17} aria-hidden="true" />
-        <span>
-          <b>Phone:</b>{" "}
-          {factoryLocation.phones.map((phone, index) => (
-            <span className="factory-phone-link" key={phone.href}>
-              {index > 0 && " · "}
-              <a href={phone.href}>{phone.value}</a>
-              {phone.label === "Factory" ? " (Factory)" : ""}
-            </span>
+        <MapPin size={17} aria-hidden="true" />
+        <address>
+          <strong>Bangalore Address:</strong>
+          {factoryLocation.bangaloreAddressLines.map((line) => (
+            <span key={line}>{line}</span>
           ))}
-        </span>
+        </address>
       </div>
       <div className="factory-contact-row">
-        <Mail size={17} aria-hidden="true" />
+        <Phone size={17} aria-hidden="true" />
+        <div className="factory-branch-phones">
+          <div className="factory-phone-group">
+            <b>Coimbatore:</b>
+            {factoryLocation.coimbatorePhones.map((phone, index) => (
+              <span className="factory-phone-link" key={`cbe-${phone.href}`}>
+                {index > 0 && "· "}
+                <a href={phone.href}>
+                  {phone.label === "Factory"
+                    ? `Factory: ${phone.value}`
+                    : phone.value}
+                </a>
+              </span>
+            ))}
+          </div>
+          <div className="factory-phone-group">
+            <b>Bangalore:</b>
+            {factoryLocation.bangalorePhones.map((phone, index) => (
+              <span className="factory-phone-link" key={`blr-${phone.href}`}>
+                {index > 0 && "· "}
+                <a href={phone.href}>{phone.value}</a>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="factory-contact-row">
+        <a
+          href={createMailtoUrl()}
+          onClick={(event) => openMailboxCompose(event)}
+          aria-label={`Email ${factoryLocation.email}`}
+          style={{ display: "inline-flex", flex: "none", textDecoration: "none" }}
+        >
+          <Mail size={17} aria-hidden="true" />
+        </a>
         <span>
           <b>Email:</b>{" "}
-          <a href={`mailto:${factoryLocation.email}`}>
+          <a
+            href={createMailtoUrl()}
+            onClick={(event) => openMailboxCompose(event)}
+          >
             {factoryLocation.email}
           </a>
         </span>
@@ -68,18 +105,19 @@ export function FactoryContactDetails({
       <a
         className="factory-contact-row factory-whatsapp-row"
         href={createWhatsAppUrl(
-          "Hello MAXBE PUMPS, I would like to enquire about your pumps.",
+          "Hello MAXBEE PUMPS, I would like to enquire about your pumps.",
         )}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Open WhatsApp chat with MAXBE Pumps"
+        aria-label="Open WhatsApp chat with MAXBEE Pumps"
       >
         <FaWhatsapp size={17} aria-hidden="true" />
         <span>
-          <b>WhatsApp:</b> Chat with MAXBE Pumps
+          <b>WhatsApp:</b> Chat with MAXBEE Pumps
         </span>
       </a>
       <div className="factory-contact-row factory-business-hours">
+        <Clock size={17} aria-hidden="true" />
         <span>
           <b>Business hours:</b> {factoryLocation.businessHours}
         </span>
@@ -119,8 +157,8 @@ export function HomeFactoryLocation() {
   return <section className="section home-factory-section" aria-labelledby="home-factory-heading">
     <div className="container">
       <div className="section-head">
-        <div><div className="eyebrow">FIND US IN</div><h2 id="home-factory-heading">Our Factory, Coimbatore</h2></div>
-        <p>Find our factory and contact the MAXBE team.</p>
+        <div><div className="eyebrow">Find Us In</div><h2 id="home-factory-heading">Our Factory – Coimbatore &amp; Bangalore</h2></div>
+        <p>Find our factory and contact the MAXBEE team.</p>
       </div>
       <div className="home-factory-card">
         <FactoryContactDetails/>
@@ -134,7 +172,7 @@ export function ContactFactoryLocation() {
   return <section className="section contact-factory-section" aria-labelledby="contact-factory-heading">
     <div className="container">
       <div className="section-head">
-        <div><div className="eyebrow">FIND US IN</div><h2 id="contact-factory-heading">Our Factory, Coimbatore</h2></div>
+        <div><div className="eyebrow">Find Us In</div><h2 id="contact-factory-heading">Our Factory – Coimbatore &amp; Bangalore</h2></div>
         <p>Visit or contact our factory using the details below.</p>
       </div>
       <div className="contact-factory-layout">

@@ -10,7 +10,7 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../lib/db""C:\Users\simra\Downloads\maxbepumps-main"
+      "path": "../../lib/db"
     },
     {
       "path": "../../lib/api-zod"

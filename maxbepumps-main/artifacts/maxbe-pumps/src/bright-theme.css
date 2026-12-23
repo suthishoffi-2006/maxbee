@@ -1,6 +1,6 @@
-:root {
-  --brand-primary: #d71920;
-  --brand-primary-dark: #ae1118;
+﻿:root {
+  --brand-primary: #c51e2a;
+  --brand-primary-dark: #9d1520;
   --brand-primary-soft: #fff0f0;
   --brand-secondary: #183153;
 
@@ -12,9 +12,9 @@
   --brand-border-strong: #b8c6d5;
   --brand-muted: #526174;
   --brand-focus: #e6ad32;
-  --maxbe-red: #d71920;
+  --maxbe-red: #c51e2a;
   --maxbe-maroon: #183153;
-  --maxbe-bright-red: #ae1118;
+  --maxbe-bright-red: #9d1520;
   --maxbe-gold: #e6ad32;
   --maxbe-light-gold: #fff3d4;
   --maxbe-white: #fff;
@@ -158,14 +158,14 @@ body,
 
 .navlinks a::after,
 .nav-trigger::after {
-  background: #d71920;
+  background: #c51e2a;
 }
 
 .navlinks a:hover,
 .navlinks a.active,
 .nav-trigger:hover,
 .nav-trigger.active {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .nav-dropdown {
@@ -177,12 +177,12 @@ body,
 .nav-dropdown a:hover,
 .nav-dropdown a:focus-visible {
   background: #fff5e1;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .btn,
 .nav-cta {
-  background: #d71920;
+  background: #c51e2a;
   color: #fff;
   transition:
     background-color 0.2s ease,
@@ -192,7 +192,7 @@ body,
 
 .btn:hover,
 .nav-cta:hover {
-  background: #ae1118;
+  background: #9d1520;
   box-shadow: 0 8px 20px rgb(24 49 83 / 12%);
 }
 
@@ -216,19 +216,19 @@ body,
 
 .btn.outline:hover {
   background: #fff0f0;
-  border-color: #d71920;
-  color: #d71920;
+  border-color: #c51e2a;
+  color: #c51e2a;
 }
 
 .eyebrow,
 .text-link,
 .tile-num,
 .category-kicker {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .eyebrow::before {
-  background: #e6ad32;
+  background: #c51e2a;
 }
 
 .hero {
@@ -357,7 +357,7 @@ body,
 
 .hero-dealer-link:hover {
   transform: translateX(2px);
-  color: #d71920;
+  color: #c51e2a;
 }
 
 @keyframes hero-copy-rise {
@@ -381,7 +381,7 @@ body,
 }
 
 .hero h1 em {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .hero p,
@@ -390,7 +390,7 @@ body,
 }
 
 .hero .eyebrow {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .hero-benefits,
@@ -403,7 +403,7 @@ body,
 }
 
 #root .site .hero-benefits li::before {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .hero .btn.outline {
@@ -411,22 +411,7 @@ body,
   border-color: #a9b6c5;
 }
 
-.hero .btn.outline:hover {
-  color: #d71920;
-  border-color: #d71920;
-}
 
-#root .site .hero-actions .btn.outline:not(.whatsapp-enquiry) {
-  background: #fff;
-  border-color: #a9b6c5;
-  color: #183153;
-}
-
-#root .site .hero-actions .btn.outline:not(.whatsapp-enquiry):hover {
-  background: #fff0f0;
-  border-color: #d71920;
-  color: #d71920;
-}
 
 #root .site .hero-directions-link {
   background: #f3f5f7;
@@ -437,49 +422,8 @@ body,
 
 #root .site .hero-directions-link:hover {
   background: #fff0f0;
-  border-color: #d71920;
-  color: #d71920;
-}
-
-.home-highlights {
-  background: #fff;
-  color: #183153;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.home-highlights .home-highlights-grid,
-.home-highlights .home-highlights-grid.scroll-reveal-ready {
-  min-height: 132px;
-  padding: 18px 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #f3f5f7;
-  box-shadow: none;
-}
-
-.home-highlights .home-highlights-grid > div {
-  min-width: 0;
-  align-content: center;
-  gap: 7px;
-  padding: 8px 16px;
-}
-
-.home-highlights .home-highlights-grid > div + div {
-  border-left: 1px solid #d1d5db;
-}
-
-.home-highlights .home-highlights-grid strong {
-  color: #d71920;
-  font-size: clamp(24px, 3vw, 34px);
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.home-highlights .home-highlights-grid span {
-  color: #374151;
-  font-size: clamp(12px, 1.2vw, 14px);
-  font-weight: 500;
-  line-height: 1.45;
+  border-color: #c51e2a;
+  color: #c51e2a;
 }
 
 .section {
@@ -565,7 +509,7 @@ body,
   border: 1px solid #cfe5ef;
   border-radius: 12px;
   background: #edf7fc;
-  color: #d71920;
+  color: #c51e2a;
   transition:
     color 0.2s ease,
     background-color 0.2s ease,
@@ -644,7 +588,7 @@ body,
 }
 
 .dealer-contact-whatsapp:hover {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .dealer-prompt-section {
@@ -658,7 +602,7 @@ body,
   gap: 28px;
   padding: clamp(24px, 4vw, 40px);
   border: 1px solid #dce5ec;
-  border-left: 4px solid #d71920;
+  border-left: 4px solid #c51e2a;
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 12px 32px rgb(24 49 83 / 6%);
@@ -679,7 +623,7 @@ body,
   align-items: center;
   gap: clamp(22px, 4vw, 44px);
   border-color: #dce4ec;
-  border-left-color: #d71920;
+  border-left-color: #c51e2a;
   background: #fff;
 }
 
@@ -765,7 +709,7 @@ body,
 }
 
 .band {
-  background: #d71920;
+  background: #c51e2a;
 }
 
 .band .eyebrow {
@@ -805,7 +749,7 @@ body,
 }
 
 .page-hero .eyebrow {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .page-hero h1 {
@@ -831,7 +775,7 @@ body,
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  border-color: #d71920;
+  border-color: #c51e2a;
   box-shadow: 0 0 0 3px rgb(215 25 32 / 10%);
 }
 
@@ -842,8 +786,8 @@ body,
 
 .product-category-filters button:hover,
 .product-category-filters button.active {
-  border-color: #d71920;
-  background: #d71920;
+  border-color: #c51e2a;
+  background: #c51e2a;
   color: #fff;
 }
 
@@ -882,13 +826,13 @@ body,
 }
 
 .product-card-actions .product-view-link {
-  background: #d71920;
-  border-color: #d71920;
+  background: #c51e2a;
+  border-color: #c51e2a;
 }
 
 .product-card-actions .product-view-link:hover {
-  background: #ae1118;
-  border-color: #ae1118;
+  background: #9d1520;
+  border-color: #9d1520;
 }
 
 .quote-link {
@@ -896,7 +840,7 @@ body,
 }
 
 .quote-link:hover {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .category-product-range-section {
@@ -915,7 +859,7 @@ body,
 }
 
 .category-product-range-section .category-range-heading .eyebrow {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .category-detail-image,
@@ -949,7 +893,7 @@ body,
 
 .result-box {
   background: #f3f5f7;
-  border-left-color: #d71920;
+  border-left-color: #c51e2a;
 }
 
 .finder-rail {
@@ -981,8 +925,8 @@ body,
 }
 
 .finder-rail .step-list li.current b {
-  border-color: #d71920;
-  background: #d71920;
+  border-color: #c51e2a;
+  background: #c51e2a;
   color: #fff;
 }
 
@@ -995,7 +939,7 @@ body,
 }
 
 #root .site .finder-rail > button {
-  color: #d71920 !important;
+  color: #c51e2a !important;
 }
 
 .progress-track span {
@@ -1009,12 +953,12 @@ body,
 
 .option:hover,
 .option.selected {
-  border-color: #d71920;
+  border-color: #c51e2a;
   background: #fff0f0;
 }
 
 .option.selected {
-  box-shadow: inset 3px 0 #d71920;
+  box-shadow: inset 3px 0 #c51e2a;
 }
 
 .field label {
@@ -1091,11 +1035,11 @@ body,
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: #d71920;
+  accent-color: #c51e2a;
 }
 
 .dealer-category-options label:has(input:checked) {
-  border-color: #d71920;
+  border-color: #c51e2a;
   background: #fff0f0;
 }
 
@@ -1112,9 +1056,9 @@ body,
 }
 
 .contact-social-links a:hover {
-  border-color: #d71920;
+  border-color: #c51e2a;
   background: #fff0f0;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .footer {
@@ -1333,27 +1277,6 @@ body,
 }
 
 @media (max-width: 600px) {
-  .home-highlights .home-highlights-grid {
-    min-height: 0;
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding: 8px 16px;
-    margin: 14px 0;
-  }
-
-  .home-highlights .home-highlights-grid > div {
-    min-height: 76px;
-    padding: 13px 8px;
-  }
-
-  .home-highlights .home-highlights-grid > div + div {
-    border-top: 1px solid #d1d5db;
-    border-left: 0;
-  }
-
-  .home-highlights .home-highlights-grid span {
-    font-size: 13px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1400,7 +1323,7 @@ body,
   margin: 0 0 14px 30px;
   padding: 8px 12px;
   border-radius: 5px;
-  background: #d71920;
+  background: #c51e2a;
   color: #fff;
   font-size: 12px;
   font-weight: 800;
@@ -1418,7 +1341,7 @@ body,
   right: calc(100% + 10px);
   width: 20px;
   height: 2px;
-  background: #d71920;
+  background: #c51e2a;
   content: "";
   transform: translateY(-50%);
 }
@@ -1452,7 +1375,7 @@ body,
 }
 
 .contact-enquiry-section .contact-intro > .eyebrow {
-  color: #d71920;
+  color: #c51e2a;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1686,17 +1609,7 @@ body,
   gap: 12px;
 }
 
-.hero .hero-actions .btn.outline {
-  border-color: #183153;
-  background: rgb(255 255 255 / 65%);
-  color: #183153;
-}
 
-.hero .hero-actions .btn.outline:hover {
-  border-color: #d71920;
-  background: #fff0f0;
-  color: #d71920;
-}
 
 .home-category-tile {
   min-height: 440px;
@@ -1716,11 +1629,11 @@ body,
 .site .category-product-range-section .category-range-heading .eyebrow,
 .site .about-story-section .about-story-copy h2,
 .site .about-values-section .eyebrow {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .site .about-values-section .story-panel h3 {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .category-product-range-section {
@@ -1742,7 +1655,7 @@ body,
 .category-product-range-section .category-icon {
   border-color: #f1c2c4;
   background: #fff0f0;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 @media (max-width: 760px) {
@@ -2023,7 +1936,7 @@ body,
   border: 1px solid #f1c2c4;
   border-radius: 12px;
   background: #fff0f0;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .category-range-navigation {
@@ -2056,12 +1969,12 @@ body,
 
 .category-range-navigation a svg {
   flex: 0 0 auto;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .category-range-navigation a:hover,
 .category-range-navigation a:focus-visible {
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .category-range-navigation small {
@@ -2073,7 +1986,7 @@ body,
 
 .category-range-navigation .category-range-all {
   padding: 0 8px;
-  color: #d71920;
+  color: #c51e2a;
   text-align: center;
 }
 
@@ -2276,7 +2189,7 @@ textarea {
 
 .dealer-finder-contact > a:not(.btn) svg {
   flex: 0 0 auto;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .dealer-finder-contact address {
@@ -2477,7 +2390,7 @@ body,
   height: 60px;
   border-color: #eadcda;
   background: #fff;
-  color: #d71920;
+  color: #c51e2a;
   box-shadow: 0 8px 24px rgb(24 39 52 / 13%);
   place-items: center;
   transition:
@@ -2521,7 +2434,7 @@ body,
   border: 1px solid rgb(215 25 32 / 18%);
   border-radius: 50%;
   background: #fff;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .category-visual-label,
@@ -2662,7 +2575,7 @@ body,
   justify-content: center;
   gap: 16px;
   background: linear-gradient(140deg, #f8fafc, #eaf5fb);
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .catalogue-range-visual span {
@@ -2694,7 +2607,7 @@ body,
 
 .about-brand-panel p {
   margin: 0;
-  color: #d71920;
+  color: #c51e2a;
   font: 700 12px/1.4 var(--font-heading);
   letter-spacing: 0.12em;
 }
@@ -2761,7 +2674,7 @@ body,
   align-items: center;
   gap: 7px;
   margin-top: auto;
-  color: #d71920;
+  color: #c51e2a;
   font-size: 13px;
 }
 
@@ -2772,7 +2685,7 @@ body,
   gap: 24px;
   padding: clamp(22px, 4vw, 38px);
   border: 1px solid #dce4ec;
-  border-left: 4px solid #d71920;
+  border-left: 4px solid #c51e2a;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 12px 30px rgb(24 49 83 / 6%);
@@ -2868,7 +2781,7 @@ body,
 }
 
 .dealer-lookup-controls input:focus-visible {
-  border-color: #d71920;
+  border-color: #c51e2a;
   outline: 3px solid rgb(215 25 32 / 12%);
   outline-offset: 1px;
 }
@@ -2944,7 +2857,7 @@ body,
   left: 50%;
   width: 2px;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #d71920, #e6ad32);
+  background: linear-gradient(180deg, #c51e2a, #e6ad32);
   pointer-events: none;
   content: "";
 }
@@ -2998,10 +2911,10 @@ body,
   height: 68px;
   flex: 0 0 68px;
   place-items: center;
-  border: 2px solid #d71920;
+  border: 2px solid #c51e2a;
   border-radius: 50%;
   background: #fff;
-  color: #d71920;
+  color: #c51e2a;
   font-size: 15px;
   font-weight: 750;
   line-height: 1.2;
@@ -3100,7 +3013,7 @@ body,
 
 .company-history-card-prompt {
   margin-top: 14px;
-  color: #d71920;
+  color: #c51e2a;
   font-size: 13px;
   font-weight: 650;
 }
@@ -3164,8 +3077,8 @@ body,
 .company-history-modal-close:hover,
 .company-history-modal-close:focus-visible {
   transform: rotate(5deg);
-  border-color: #d71920;
-  color: #d71920;
+  border-color: #c51e2a;
+  color: #c51e2a;
 }
 
 .company-history-modal-image {
@@ -3257,7 +3170,7 @@ body,
     display: block;
     width: 2px;
     height: auto;
-    background: linear-gradient(180deg, #d71920, #e6ad32);
+    background: linear-gradient(180deg, #c51e2a, #e6ad32);
   }
 
   .company-history-trigger {
@@ -3417,19 +3330,6 @@ html {
   margin: 24px 0 20px;
 }
 
-.hero .hero-actions .btn.outline {
-  border-color: #b7c1c9;
-  background: rgb(255 255 255 / 84%);
-  color: #25292e;
-}
-
-.hero .hero-actions .btn.outline:hover,
-.hero .hero-actions .btn.outline:focus-visible {
-  border-color: #d71920;
-  background: #fff0f0;
-  color: #d71920;
-}
-
 .hero-image-background::after {
   position: absolute;
   inset: -15%;
@@ -3483,7 +3383,7 @@ html {
   border: 1px solid #e3e7ea;
   border-radius: 999px;
   background: rgb(255 255 255 / 96%);
-  color: #d71920;
+  color: #c51e2a;
   text-decoration: none;
   box-shadow: 0 7px 22px rgb(24 39 52 / 13%);
   transition:
@@ -3688,7 +3588,7 @@ html {
   position: relative;
   z-index: 1;
   margin-top: 20px;
-  color: #d71920;
+  color: #c51e2a;
   font-size: clamp(74px, 11vw, 148px);
   font-weight: 800;
   letter-spacing: -0.105em;
@@ -3865,7 +3765,7 @@ html {
   box-shadow:
     0 18px 34px rgb(24 49 83 / 14%),
     inset 0 1px 0 #fff;
-  color: #d71920;
+  color: #c51e2a;
   transform: translateZ(28px) rotate(-6deg);
 }
 
@@ -3877,7 +3777,7 @@ html {
 .home-category-tile .category-icon {
   border: 1px solid #f1c2c4;
   background: #fff4f4;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .home-company-intro {
@@ -4005,7 +3905,7 @@ html {
   border: 1px solid #eadcda;
   border-radius: 50%;
   background: #fff;
-  color: #d71920;
+  color: #c51e2a;
   box-shadow: 0 7px 22px rgb(24 39 52 / 13%);
   filter: drop-shadow(0 3px 7px rgb(24 49 83 / 17%));
   transition:
@@ -4187,8 +4087,8 @@ html {
   height: 14px;
   border: 3px solid #fff;
   border-radius: 50%;
-  background: #d71920;
-  box-shadow: 0 0 0 1px #d71920;
+  background: #c51e2a;
+  box-shadow: 0 0 0 1px #c51e2a;
   content: "";
 }
 
@@ -4199,7 +4099,7 @@ html {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #d71920;
+  color: #c51e2a;
   font-size: 22px;
   font-weight: 700;
   line-height: 1.35;
@@ -4306,7 +4206,7 @@ body,
   place-items: center;
   border: 1px solid #eadcda;
   background: #fff;
-  color: #d71920;
+  color: #c51e2a;
   box-shadow: 0 7px 22px rgb(24 39 52 / 13%);
 }
 
@@ -4325,7 +4225,7 @@ body,
 .site .home-social-dock-link[href*="wa.me"] {
   border-color: #e3e7ea;
   background: #fff;
-  color: #d71920;
+  color: #c51e2a;
 }
 
 .site .home-social-dock-link[href*="wa.me"]:hover,
@@ -4386,7 +4286,7 @@ body,
   right: 8%;
   left: 8%;
   height: 2px;
-  background: linear-gradient(90deg, #d71920, #e6ad32);
+  background: linear-gradient(90deg, #c51e2a, #e6ad32);
   content: "";
 }
 
@@ -4418,10 +4318,10 @@ body,
   height: 44px;
   flex: 0 0 44px;
   place-items: center;
-  border: 2px solid #d71920;
+  border: 2px solid #c51e2a;
   border-radius: 50%;
   background: #fff;
-  color: #d71920;
+  color: #c51e2a;
   box-shadow: 0 4px 14px rgb(24 39 52 / 10%);
 }
 
@@ -4436,7 +4336,7 @@ body,
 }
 
 .company-journey-year {
-  color: #d71920;
+  color: #c51e2a;
   font-size: 20px;
   font-weight: 750;
 }
@@ -4469,7 +4369,7 @@ body,
     left: 21px;
     width: 2px;
     height: auto;
-    background: linear-gradient(180deg, #d71920, #e6ad32);
+    background: linear-gradient(180deg, #c51e2a, #e6ad32);
   }
 
   .company-history-section.scroll-reveal-ready .company-journey-timeline::before {

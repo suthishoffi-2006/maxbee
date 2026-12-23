@@ -68,7 +68,16 @@ export default defineConfig({
     port,
     strictPort: true,
     host: '0.0.0.0',
+    proxy: {
+      '/api': {
+        target: process.env.API_SERVER_URL ?? 'http://127.0.0.1:3001',
+        changeOrigin: true,
+      },
+    },
     allowedHosts: true,
+    watch: {
+      ignored: ['**/dist/**'],
+    },
     fs: {
       strict: true,
     },

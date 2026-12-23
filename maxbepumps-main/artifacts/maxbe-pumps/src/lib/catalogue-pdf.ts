@@ -6,7 +6,7 @@ type PdfLogo = PdfImage;
 
 const pageMargin = 42;
 const footerHeight = 38;
-const brandRed: [number, number, number] = [246, 2, 2];
+const brandRed: [number, number, number] = [197, 30, 42];
 const ink: [number, number, number] = [17, 17, 17];
 const muted: [number, number, number] = [90, 90, 90];
 
@@ -20,20 +20,24 @@ function printableText(value: string): string {
 }
 
 async function loadLogo(): Promise<PdfLogo> {
-  const response = await fetch('/assets/maxbe-logo-transparent.png');
-  if (!response.ok) throw new Error('The existing MAXBE logo could not be loaded for the catalogue.');
-  const bitmap = await createImageBitmap(await response.blob());
-  const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+  const response = await fetch('/assets/maxbee-peacock.png');
+  if (!response.ok) throw new Error('The MAXBEE peacock emblem could not be loaded for the catalogue.');
+  const emblem = await createImageBitmap(await response.blob());
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.width = 500;
+  canvas.height = 130;
   const context = canvas.getContext('2d');
-  if (!context) {
-    bitmap.close();
-    throw new Error('This browser could not prepare the MAXBE logo for the PDF.');
-  }
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  if (!context) throw new Error('This browser could not prepare the MAXBEE logo for the PDF.');
+  context.drawImage(emblem, 0, 0, 112, 112);
+  emblem.close();
+  context.fillStyle = '#22262a';
+  context.font = '900 67px Arial';
+  context.fillText('MAX', 131, 77);
+  context.fillStyle = '#c51e2a';
+  context.fillText('BEE', 288, 77);
+  context.fillStyle = '#52575a';
+  context.font = 'bold 18px Arial';
+  context.fillText('LOW VOLTAGE KING', 134, 106);
   return { data: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height };
 }
 
@@ -207,11 +211,11 @@ export async function generateProductCataloguePdf(products: ProductCategory[]): 
     pdf.setTextColor(...brandRed);
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(10);
-    pdf.text('MAXBE PUMPS', pageMargin + 12, y + 18);
+    pdf.text('MAXBEE PUMPS', pageMargin + 12, y + 18);
     pdf.setTextColor(...muted);
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(8);
-    pdf.text('Confirm model specifications and availability directly with MAXBE.', pageMargin + 12, y + 36);
+    pdf.text('Confirm model specifications and availability directly with MAXBEE.', pageMargin + 12, y + 36);
   }
 
   const pageCount = pdf.getNumberOfPages();
@@ -222,7 +226,7 @@ export async function generateProductCataloguePdf(products: ProductCategory[]): 
     pdf.setTextColor(...muted);
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(8);
-    pdf.text('MAXBE PUMPS  ·  WEBSITE-GENERATED PRODUCT RANGE OVERVIEW', pageMargin, pageHeight - 17);
+    pdf.text('MAXBEE PUMPS  ·  WEBSITE-GENERATED PRODUCT RANGE OVERVIEW', pageMargin, pageHeight - 17);
     pdf.text(`${page} / ${pageCount}`, pageWidth - pageMargin, pageHeight - 17, { align: 'right' });
   }
 
@@ -235,8 +239,8 @@ export async function downloadProductCataloguePdf(products: ProductCategory[]): 
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = products.length === 1
-    ? `maxbe-${products[0].slug}-catalogue.pdf`
-    : 'maxbe-product-range-overview.pdf';
+    ? `maxbee-${products[0].slug}-catalogue.pdf`
+    : 'maxbee-product-range-overview.pdf';
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
