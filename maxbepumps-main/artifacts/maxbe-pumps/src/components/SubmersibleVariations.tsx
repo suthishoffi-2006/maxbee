@@ -8,7 +8,13 @@ type SubmersibleProduct = {
   image?: string;
   imageAlt?: string;
   stageColumnLabel: "PUMP STAGE" | "STAGE";
-  rows: [string, string, string, string, string, string][];
+  columns?: string[];
+  rows: string[][];
+  performanceTables?: {
+    title: string;
+    columns: string[];
+    rows: string[][];
+  }[];
 };
 
 type SubmersibleCategory = {
@@ -20,30 +26,151 @@ type SubmersibleCategory = {
   emptyMessage?: string;
 };
 
+export type SubmersibleVariationFilter =
+  | "all"
+  | "v4-single-phase"
+  | "v4-three-phase"
+  | "v6-radial-flow"
+  | "v6-mixed-flow"
+  | "v5-three-phase-high-head"
+  | "v5-three-phase-low-head";
+
 const v4Products: SubmersibleProduct[] = [
   {
     id: "v4-single-low",
     title: '4" Borewell Submersible Pumpset — Single Phase (Low Head) Heavy Type',
-    subtitle: "Suitable 200 to 230 Voltage · Without Panel Board",
+    subtitle:
+      "SUITABLE 200 to 230 VOLTAGE SINGLE PHASE (LOW HEAD) (WITHOUT PANEL BOARD)",
     image: "/images/submersible/v4-borewell.png",
     imageAlt: 'MAXBEE 4" Borewell Submersible Pumpset (Single Phase Low Head)',
     stageColumnLabel: "PUMP STAGE",
+    columns: [
+      "SL.NO",
+      "MODEL",
+      "PUMP TYPE",
+      "KW",
+      "HP",
+      "PUMP STAGE",
+      "PHASE",
+      "DELIVERY SIZE",
+    ],
     rows: [
-      ["1", "MXR4S", "M2", "0.75", "1", "12"],
-      ["2", "MXR4S", "M2", "0.75", "1", "15"],
-      ["3", "MXR4S", "M2", "1.1", "1.5", "20"],
-      ["4", "MXR4S", "M2", "1.1", "1.5", "25"],
-      ["5", "MXR4S", "M2", "1.5", "2", "25"],
-      ["6", "MXR4S", "M2", "1.5", "2", "30"],
-      ["7", "MXR4S", "M4", "0.75", "1", "10"],
-      ["8", "MXR4S", "M4", "1.1", "1.5", "15"],
-      ["9", "MXR4S", "M4", "1.5", "2", "20"],
-      ["10", "MXR4S", "M4", "2.2", "3", "30"],
-      ["11", "MXR4S", "M5", "1.5", "2", "15"],
-      ["12", "MXR4S", "M7", "1.5", "2", "10"],
-      ["13", "MXR4S", "J17", "2.2", "3", "20"],
-      ["14", "MXR4S", "J17", "2.2", "3", "25"],
-      ["15", "MXR4S", "J19", "2.2", "3", "15"],
+      ["1", "MXR4S", "M2", "0.75", "1", "12", "1", '1.25"'],
+      ["2", "MXR4S", "M2", "0.75", "1", "15", "1", '1.25"'],
+      ["3", "MXR4S", "M2", "1.1", "1.5", "20", "1", '1.25"'],
+      ["4", "MXR4S", "M2", "1.1", "1.5", "25", "1", '1.25"'],
+      ["5", "MXR4S", "M2", "1.5", "2", "25", "1", '1.25"'],
+      ["6", "MXR4S", "M2", "1.5", "2", "30", "1", '1.25"'],
+      ["7", "MXR4S", "M4", "0.75", "1", "10", "1", '1.25"'],
+      ["8", "MXR4S", "M4", "1.1", "1.5", "15", "1", '1.25"'],
+      ["9", "MXR4S", "M4", "1.5", "2", "20", "1", '1.25"'],
+      ["10", "MXR4S", "M4", "2.2", "3", "30", "1", '1.25"'],
+      ["11", "MXR4S", "M5", "1.5", "2", "15", "1", '1.5"'],
+      ["12", "MXR4S", "M7", "1.5", "2", "10", "1", '1.5"'],
+      ["13", "MXR4S", "J17", "2.2", "3", "20", "1", '1.5"'],
+      ["14", "MXR4S", "J17", "2.2", "3", "25", "1", '1.5"'],
+      ["15", "MXR4S", "J19", "2.2", "3", "15", "1", '1.5"'],
+    ],
+    performanceTables: [
+      {
+        title: "M2 Pump Performance",
+        columns: [
+          "S.No",
+          "0.5 LPS",
+          "0.7 LPS",
+          "0.8 LPS",
+          "0.9 LPS",
+          "1 LPS",
+          "1.1 LPS",
+          "1.2 LPS",
+        ],
+        rows: [
+          ["1", "70", "60", "48", "40", "30", "20", "10"],
+          ["2", "88", "75", "60", "50", "38", "25", "13"],
+          ["3", "117", "100", "82", "67", "50", "33", "17"],
+          ["4", "146", "125", "103", "83", "63", "42", "21"],
+          ["5", "140", "125", "103", "83", "63", "42", "21"],
+          ["6", "175", "150", "123", "100", "75", "50", "25"],
+        ],
+      },
+      {
+        title: "M4 Pump Performance",
+        columns: [
+          "S.No",
+          "0.3 LPS",
+          "0.6 LPS",
+          "0.8 LPS",
+          "1 LPS",
+          "1.3 LPS",
+          "1.4 LPS",
+          "1.8 LPS",
+        ],
+        rows: [
+          ["7", "55", "50", "45", "40", "35", "30", "25"],
+          ["8", "83", "75", "68", "60", "53", "45", "38"],
+          ["9", "110", "100", "90", "80", "70", "60", "50"],
+          ["10", "165", "150", "135", "120", "105", "90", "75"],
+        ],
+      },
+      {
+        title: "M5 Pump Performance",
+        columns: [
+          "S.No",
+          "1.2 LPS",
+          "1.5 LPS",
+          "1.8 LPS",
+          "2.0 LPS",
+          "2.1 LPS",
+          "2.8 LPS",
+          "3.4 LPS",
+        ],
+        rows: [["11", "78", "72", "66", "60", "54", "42", "30"]],
+      },
+      {
+        title: "M7 Pump Performance",
+        columns: [
+          "S.No",
+          "1.3 LPS",
+          "1.4 LPS",
+          "1.5 LPS",
+          "1.6 LPS",
+          "1.7 LPS",
+          "1.8 LPS",
+          "1.9 LPS",
+        ],
+        rows: [["12", "65", "60", "55", "50", "45", "40", "35"]],
+      },
+      {
+        title: "J17 Pump Performance",
+        columns: [
+          "S.No",
+          "1.1 LPS",
+          "1.3 LPS",
+          "1.6 LPS",
+          "1.8 LPS",
+          "2.0 LPS",
+          "2.3 LPS",
+          "2.6 LPS",
+        ],
+        rows: [
+          ["13", "104", "96", "88", "80", "72", "56", "40"],
+          ["14", "130", "120", "110", "100", "90", "70", "50"],
+        ],
+      },
+      {
+        title: "J19 Pump Performance",
+        columns: [
+          "S.No",
+          "1.3 LPS",
+          "1.4 LPS",
+          "1.5 LPS",
+          "1.6 LPS",
+          "1.7 LPS",
+          "1.8 LPS",
+          "1.9 LPS",
+        ],
+        rows: [["15", "98", "90", "83", "75", "68", "60", "53"]],
+      },
     ],
   },
   {
@@ -457,12 +584,12 @@ function SubmersibleCategoryCarousel({ category }: { category: SubmersibleCatego
   const safeIndex = totalProducts > 0 ? Math.min(productIndex, totalProducts - 1) : 0;
   const activeProduct = totalProducts > 0 ? category.products[safeIndex] : undefined;
   const visibleRows = activeProduct
-    ? category.id === "v5"
+    ? activeProduct.columns || category.id === "v5"
       ? activeProduct.rows
       : activeProduct.rows.slice(0, 5)
     : [];
 
-  const columns = [
+  const columns = activeProduct?.columns ?? [
     "SL.NO",
     "MODEL",
     "PUMP TYPE",
@@ -535,11 +662,6 @@ function SubmersibleCategoryCarousel({ category }: { category: SubmersibleCatego
           <div className="monoblock-variation-table-panel">
             <div className="monoblock-variation-title-row">
               <h4>{activeProduct ? activeProduct.title : category.title}</h4>
-              {activeProduct && (
-                <p className="submersible-series-subtitle">
-                  {activeProduct.subtitle}
-                </p>
-              )}
             </div>
 
             {visibleRows.length > 0 ? (
@@ -575,6 +697,7 @@ function SubmersibleCategoryCarousel({ category }: { category: SubmersibleCatego
                 <p>{category.emptyMessage}</p>
               </div>
             )}
+
           </div>
         </article>
 
@@ -592,25 +715,108 @@ function SubmersibleCategoryCarousel({ category }: { category: SubmersibleCatego
   );
 }
 
-export function SubmersibleVariationsSection() {
+export function SubmersibleVariationsSection({
+  filter = "all",
+  showHeader = true,
+}: {
+  filter?: SubmersibleVariationFilter;
+  showHeader?: boolean;
+}) {
+  const shownCategories = submersibleCategories
+    .map((category) => {
+      if (filter === "all") return category;
+
+      const filterConfig: Partial<
+        Record<
+          Exclude<SubmersibleVariationFilter, "all">,
+          {
+            categoryId: "v4" | "v5" | "v6";
+            title: string;
+            description: string;
+            products: SubmersibleProduct[];
+          }
+        >
+      > = {
+        "v4-single-phase": {
+          categoryId: "v4",
+          title: '4″ Borewell Submersible Pumpsets — Single Phase',
+          description: "Single-phase 4-inch borewell submersible pumpsets.",
+          products: v4Products.filter((product) =>
+            product.id.startsWith("v4-single"),
+          ),
+        },
+        "v4-three-phase": {
+          categoryId: "v4",
+          title: '4″ Borewell Submersible Pumpsets — Three Phase',
+          description: "Three-phase 4-inch borewell submersible pumpsets.",
+          products: v4Products.filter((product) =>
+            product.id.startsWith("v4-three"),
+          ),
+        },
+        "v6-radial-flow": {
+          categoryId: "v6",
+          title: '6″ Borewell Submersible Pumpsets — Radial Flow',
+          description: "Radial-flow 6-inch borewell submersible pumpsets.",
+          products: v6Products.filter((product) =>
+            product.id.startsWith("v6-radial"),
+          ),
+        },
+        "v6-mixed-flow": {
+          categoryId: "v6",
+          title: '6″ Borewell Submersible Pumpsets — Mixed Flow',
+          description: "Mixed-flow 6-inch borewell submersible pumpsets.",
+          products: v6Products.filter((product) =>
+            product.id.startsWith("v6-mixed"),
+          ),
+        },
+        "v5-three-phase-high-head": {
+          categoryId: "v5",
+          title: '5″ Borewell Submersible Pumpsets — Three Phase High Head',
+          description: "Three-phase high-head 5-inch borewell submersible pumpsets.",
+          products: v5Products.filter((product) =>
+            product.id.startsWith("v5-three-high"),
+          ),
+        },
+        "v5-three-phase-low-head": {
+          categoryId: "v5",
+          title: '5″ Borewell Submersible Pumpsets — Three Phase Low Head',
+          description: "Three-phase low-head 5-inch borewell submersible pumpsets.",
+          products: v5Products.filter((product) =>
+            product.id.startsWith("v5-three-low"),
+          ),
+        },
+      };
+      const config = filterConfig[filter];
+      if (!config || category.id !== config.categoryId) return undefined;
+      return {
+        ...category,
+        title: config.title,
+        description: config.description,
+        products: config.products,
+      };
+    })
+    .filter((category): category is SubmersibleCategory => Boolean(category));
+
   return (
     <section
       className="monoblock-variations submersible-variations"
       aria-labelledby="submersible-variations-title"
     >
-      <div className="monoblock-variations-head">
-        <span className="eyebrow">SUBMERSIBLE CATEGORIES</span>
-        <h2 id="submersible-variations-title">
-          Submersible Pump Categories &amp; Specifications
-        </h2>
-        <p>
-          Explore MAXBEE&apos;s V4, V5, and V6 borewell submersible categories.
-          Use the left and right arrows to browse products in each category.
-        </p>
-      </div>
+      {showHeader && (
+        <div className="monoblock-variations-head">
+          <span className="eyebrow">SUBMERSIBLE CATEGORIES</span>
+          <h2 id="submersible-variations-title">
+            Submersible Pump Categories &amp; Specifications
+          </h2>
+          <p>
+            Explore MAXBEE&apos;s V4, V5, and V6 borewell submersible categories.
+            Use the left and right arrows to browse products in each category.
+          </p>
+        </div>
+      )}
 
       <div className="submersible-categories-stack">
-        {submersibleCategories.map((category) => (
+        {shownCategories.map((category) => (
           <SubmersibleCategoryCarousel key={category.id} category={category} />
         ))}
       </div>

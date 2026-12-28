@@ -35,25 +35,6 @@ const monoblockVariations: MonoblockVariation[] = [
     ],
   },
   {
-    id: "horizontal-monoblock",
-    title: "Single Phase Horizontal Monoblock",
-    subtitle: "Horizontal Monoblock · Single Phase",
-    image: "/images/monoblock/horizontal-monoblock.jpg",
-    imageAlt: "MAXBEE Single Phase Horizontal Monoblock Pump",
-    columns: [
-      "SL.NO",
-      "MODEL",
-      "KW",
-      "HP",
-      "PIPE SIZE IN INCHES",
-      "SUCTION TO DELIVERY",
-    ],
-    rows: [
-      ["1", "MMP", "1.5", "2", '2"X2"', "65 FT"],
-      ["2", "MMP", "1.5", "2", '2.5X2"', "65 FT"],
-    ],
-  },
-  {
     id: "dms-self-priming",
     title: "DMS Self Priming Monoblock Pumpset",
     subtitle: "DMS Series · Single Phase",
@@ -75,24 +56,74 @@ const monoblockVariations: MonoblockVariation[] = [
       ["2", "DMS3", "SELF PRI", "0.75", "1.0", "1", "25x25", "1"],
     ],
   },
+  {
+    id: "single-phase-horizontal-monoblock",
+    title: "Single Phase Horizontal Monoblock",
+    subtitle: "Horizontal Monoblock · Single Phase",
+    image: "/images/monoblock/horizontal-monoblock.jpg",
+    imageAlt: "MAXBEE Single Phase Horizontal Monoblock Pump",
+    columns: [
+      "SL.NO",
+      "MODEL",
+      "KW",
+      "HP",
+      "PIPE SIZE IN INCHES",
+      "SUCTION TO DELIVERY",
+    ],
+    rows: [
+      ["1", "MMP", "1.5", "2", '2"X2"', "65 FT"],
+      ["2", "MMP", "1.5", "2", '2.5X2"', "65 FT"],
+    ],
+  },
+  {
+    id: "single-phase-openwell-230-voltage",
+    title: "Single Phase Openwell 230 Voltage",
+    subtitle: "Single Phase Openwell · 230 Voltage",
+    image: "/images/openwell/openwell-submersible.jpg",
+    imageAlt: "MAXBEE Single Phase Openwell Submersible Pump",
+    columns: [
+      "SL.NO",
+      "MODEL",
+      "KW",
+      "HP",
+      "PIPE SIZE IN INCHES",
+      "SUCTION TO DELIVERY",
+    ],
+    rows: [
+      ["1", "MHW", "0.37", "0.5", '1"X1"', "80 FT"],
+      ["2", "MHW", "0.75", "1", '1"X1"', "100 FT"],
+      ["3", "MHW", "1.5", "2", '2"X2"', "75 FT"],
+      ["4", "MHW", "1.5", "2 (CI)", '2"X2"', "75 FT"],
+    ],
+  },
 ];
 
-export function MonoblockVariationsSection() {
+export function MonoblockVariationsHeader() {
+  return (
+    <div className="monoblock-variations-head">
+      <span className="eyebrow">Monoblock Variations</span>
+      <h2 id="monoblock-variations-title">
+        Monoblock Pump Categories &amp; Specifications
+      </h2>
+      <p>
+        Compare each MAXBEE monoblock pumpset variation alongside its published
+        model specifications.
+      </p>
+    </div>
+  );
+}
+
+export function MonoblockVariationsSection({
+  showHeader = true,
+}: {
+  showHeader?: boolean;
+}) {
   return (
     <section
       className="monoblock-variations"
       aria-labelledby="monoblock-variations-title"
     >
-      <div className="monoblock-variations-head">
-        <span className="eyebrow">Monoblock Variations</span>
-        <h2 id="monoblock-variations-title">
-          Monoblock Pump Categories &amp; Specifications
-        </h2>
-        <p>
-          Compare each MAXBEE monoblock pumpset variation alongside its published
-          model specifications.
-        </p>
-      </div>
+      {showHeader && <MonoblockVariationsHeader />}
 
       <div className="monoblock-variations-list">
         {monoblockVariations.map((variation, idx) => (

@@ -5,6 +5,25 @@ export type ProductCategory = {
   icon: string;
 };
 
+export type ProductNavigationView =
+  | 'domestic-single-phase'
+  | 'v4-single-phase'
+  | 'v4-three-phase'
+  | 'v6-radial-flow'
+  | 'v6-mixed-flow'
+  | 'horizontal-openwell'
+  | 'vertical-openwell'
+  | 'v5-three-phase-high-head'
+  | 'v5-three-phase-low-head';
+
+export type ProductNavigationCategory = {
+  name: string;
+  slug: string;
+  description: string;
+  view?: ProductNavigationView;
+  subcategories?: ProductNavigationCategory[];
+};
+
 export type ProductModel = {
   slug: string;
   name: string;
@@ -54,6 +73,96 @@ export const categories: ProductCategory[] = [
     icon: '⚡',
   },
 ];
+
+export const productNavigationCategories: ProductNavigationCategory[] = [
+  {
+    name: 'Domestic Pumpsets',
+    slug: 'domestic-pumpsets',
+    description: 'Domestic pumpset categories.',
+    subcategories: [
+      {
+        name: 'Single Phase',
+        slug: 'domestic-pumpsets-single-phase',
+        description: 'Domestic pumpsets for single-phase operation.',
+        view: 'domestic-single-phase',
+      },
+    ],
+  },
+  {
+    name: '4″ Borewell Submersible Pumpsets',
+    slug: '4-inch-borewell-submersible-pumpsets',
+    description: '4-inch borewell submersible pumpsets.',
+    subcategories: [
+      {
+        name: 'Single Phase',
+        slug: '4-inch-borewell-submersible-pumpsets-single-phase',
+        description: '4-inch borewell submersible pumpsets for single-phase operation.',
+        view: 'v4-single-phase',
+      },
+      {
+        name: 'Three Phase',
+        slug: '4-inch-borewell-submersible-pumpsets-three-phase',
+        description: '4-inch borewell submersible pumpsets for three-phase operation.',
+        view: 'v4-three-phase',
+      },
+    ],
+  },
+  {
+    name: '6″ Borewell Submersible Pumpsets',
+    slug: '6-inch-borewell-submersible-pumpsets',
+    description: '6-inch borewell submersible pumpsets.',
+    subcategories: [
+      {
+        name: 'Radial Flow',
+        slug: '6-inch-borewell-submersible-pumpsets-radial-flow',
+        description: '6-inch radial-flow borewell submersible pumpsets.',
+        view: 'v6-radial-flow',
+      },
+      {
+        name: 'Mixed Flow',
+        slug: '6-inch-borewell-submersible-pumpsets-mixed-flow',
+        description: '6-inch mixed-flow borewell submersible pumpsets.',
+        view: 'v6-mixed-flow',
+      },
+    ],
+  },
+  {
+    name: 'Horizontal Openwell',
+    slug: 'horizontal-openwell',
+    description: 'Three phase with copper rotor',
+    view: 'horizontal-openwell',
+  },
+  {
+    name: 'Vertical Openwell',
+    slug: 'vertical-openwell',
+    description: 'Vertical openwell pump products.',
+    view: 'vertical-openwell',
+  },
+  {
+    name: '5″ Borewell Submersible Pumpsets',
+    slug: '5-inch-borewell-submersible-pumpsets',
+    description: '5-inch borewell submersible pumpsets.',
+    subcategories: [
+      {
+        name: 'Three Phase High Head',
+        slug: '5-inch-borewell-submersible-pumpsets-three-phase-high-head',
+        description: '5-inch three-phase high-head borewell submersible pumpsets.',
+        view: 'v5-three-phase-high-head',
+      },
+      {
+        name: 'Three Phase Low Head',
+        slug: '5-inch-borewell-submersible-pumpsets-three-phase-low-head',
+        description: '5-inch three-phase low-head borewell submersible pumpsets.',
+        view: 'v5-three-phase-low-head',
+      },
+    ],
+  },
+];
+
+export const productNavigationCategoryBySlug = (slug: string) =>
+  productNavigationCategories
+    .flatMap((category) => [category, ...(category.subcategories ?? [])])
+    .find((category) => category.slug === slug);
 
 export const products: ProductModel[] = [
   {

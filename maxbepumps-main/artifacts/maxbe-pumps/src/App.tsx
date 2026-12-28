@@ -51,7 +51,10 @@ import { ContactUsSection } from "./components/ContactUsSection";
 import { ExploreRangeProcessSection } from "./components/ExploreRangeProcess";
 import { MonoblockVariationsSection } from "./components/MonoblockVariations";
 import { OpenwellVariationsSection } from "./components/OpenwellVariations";
-import { SubmersibleVariationsSection } from "./components/SubmersibleVariations";
+import {
+  SubmersibleVariationsSection,
+  type SubmersibleVariationFilter,
+} from "./components/SubmersibleVariations";
 import {
   bangaloreMapPlaceUrl,
   createMailtoUrl,
@@ -66,6 +69,8 @@ import {
 import {
   categories,
   categoryBySlug,
+  productNavigationCategories,
+  productNavigationCategoryBySlug,
   productModelBySlug,
   products,
   type ProductModel,
@@ -74,6 +79,20 @@ import { socialLinks } from "./data/social";
 
 // Official MAXBEE product catalogue brochure PDF.
 const officialCataloguePdfUrl: string | null = "/assets/maxbee-product-catalogue.pdf";
+
+function resolveProductFilter(slug: string): string {
+  if (productNavigationCategoryBySlug(slug)?.view) return slug;
+  if (slug === "monoblock") {
+    return "domestic-pumpsets-single-phase";
+  }
+  if (slug === "openwell") {
+    return "horizontal-openwell";
+  }
+  if (slug === "v4-submersible") {
+    return "4-inch-borewell-submersible-pumpsets-single-phase";
+  }
+  return "all";
+}
 
 type CompanyHistoryMilestone = {
   id: string;
@@ -207,6 +226,9 @@ function WhatsAppIcon({ size = 18 }: { size?: number }) {
 function Header() {
   const [open, setOpen] = useState(false);
   const [dropdown, setDropdown] = useState<string | null>(null);
+  const [activeProductCategory, setActiveProductCategory] = useState<
+    string | null
+  >(null);
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     typeof window !== "undefined" && window.localStorage.getItem("maxbee-theme") === "dark"
       ? "dark"
@@ -217,6 +239,7 @@ function Header() {
   useEffect(() => {
     setOpen(false);
     setDropdown(null);
+    setActiveProductCategory(null);
   }, [location]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -301,15 +324,65 @@ function Header() {
                   data-dropdown="products"
                   aria-label="Product categories"
                 >
-                  {categories.map((category) => (
-                    <Link
-                      href={`/products/${category.slug}`}
-                      key={category.slug}
-                      onClick={() => setDropdown(null)}
-                    >
-                      {category.name}
-                    </Link>
-                  ))}
+                  {productNavigationCategories.map((category) =>
+                    category.subcategories ? (
+                      <div
+                        className="nav-product-category"
+                        key={category.slug}
+                      >
+                        <button
+                          type="button"
+                          className="nav-product-category-trigger"
+                          aria-expanded={
+                            activeProductCategory === category.slug
+                          }
+                          aria-controls={`nav-product-${category.slug}`}
+                          onClick={() =>
+                            setActiveProductCategory((current) =>
+                              current === category.slug ? null : category.slug,
+                            )
+                          }
+                        >
+                          <span>{category.name}</span>
+                          <ChevronDown size={14} aria-hidden="true" />
+                        </button>
+                        <div
+                          id={`nav-product-${category.slug}`}
+                          className={`nav-product-subcategories ${
+                            activeProductCategory === category.slug ? "open" : ""
+                          }`}
+                          aria-hidden={
+                            activeProductCategory !== category.slug
+                          }
+                        >
+                          <div>
+                            {category.subcategories.map((subcategory) => (
+                              <Link
+                                href={`/products/${subcategory.slug}`}
+                                key={subcategory.slug}
+                                tabIndex={
+                                  activeProductCategory === category.slug
+                                    ? 0
+                                    : -1
+                                }
+                                onClick={() => setDropdown(null)}
+                              >
+                                {subcategory.name}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <Link
+                        href={`/products/${category.slug}`}
+                        key={category.slug}
+                        onClick={() => setDropdown(null)}
+                      >
+                        {category.name}
+                      </Link>
+                    ),
+                  )}
                 </div>
               )}
             </div>
@@ -369,6 +442,9 @@ function Header() {
 }
 
 function Footer() {
+  const [activeProductCategory, setActiveProductCategory] = useState<
+    string | null
+  >(null);
   return (
     <footer className="footer">
       <div className="container">
@@ -380,19 +456,78 @@ function Footer() {
           </div>
           <div className="footer-col footer-links-col">
             <h2>Our Products</h2>
-            {categories.map((category) => (
-              <Link
-                href={`/products/${category.slug}`}
-                key={category.slug}
-              >
-                <ChevronRight
-                  size={14}
-                  className="footer-arrow-icon"
-                  aria-hidden="true"
-                />
-                <span>{category.name}</span>
-              </Link>
-            ))}
+            {productNavigationCategories.map((category) =>
+              category.subcategories ? (
+                <div
+                  className="footer-product-category"
+                  key={category.slug}
+                >
+                  <button
+                    type="button"
+                    className="footer-product-category-trigger"
+                    aria-expanded={
+                      activeProductCategory === category.slug
+                    }
+                    aria-controls={`footer-product-${category.slug}`}
+                    onClick={() =>
+                      setActiveProductCategory((current) =>
+                        current === category.slug ? null : category.slug,
+                      )
+                    }
+                  >
+                    <ChevronRight
+                      size={14}
+                      className="footer-arrow-icon"
+                      aria-hidden="true"
+                    />
+                    <span>{category.name}</span>
+                    <ChevronDown
+                      size={14}
+                      className="footer-product-chevron"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    id={`footer-product-${category.slug}`}
+                    className={`footer-product-subcategories ${
+                      activeProductCategory === category.slug ? "open" : ""
+                    }`}
+                    aria-hidden={activeProductCategory !== category.slug}
+                  >
+                    <div>
+                      {category.subcategories.map((subcategory) => (
+                        <Link
+                          href={`/products/${subcategory.slug}`}
+                          key={subcategory.slug}
+                          tabIndex={
+                            activeProductCategory === category.slug ? 0 : -1
+                          }
+                        >
+                          <ChevronRight
+                            size={14}
+                            className="footer-arrow-icon"
+                            aria-hidden="true"
+                          />
+                          <span>{subcategory.name}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  href={`/products/${category.slug}`}
+                  key={category.slug}
+                >
+                  <ChevronRight
+                    size={14}
+                    className="footer-arrow-icon"
+                    aria-hidden="true"
+                  />
+                  <span>{category.name}</span>
+                </Link>
+              ),
+            )}
           </div>
           <div className="footer-col footer-links-col">
             <h2>Company</h2>
@@ -1064,7 +1199,7 @@ function Home() {
           </div>
           <figure className="hero-showroom">
             <img
-              src="/images/maxbee-showroom.jpg"
+              src="/images/maxbee-showroom.png"
               alt="MAXBEE PUMPS showroom display with MAXBEE branding and pump products"
               width={1024}
               height={1024}
@@ -1241,21 +1376,36 @@ function Products() {
   const selectedCategory = new URLSearchParams(
     window.location.search,
   ).get("category");
-  const initialFilter =
-    selectedCategory &&
-    categories.some((category) => category.slug === selectedCategory)
-      ? selectedCategory
-      : "all";
+  const initialFilter = selectedCategory
+    ? resolveProductFilter(selectedCategory)
+    : "all";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(initialFilter);
+  const [activeProductCategory, setActiveProductCategory] = useState<
+    string | null
+  >(null);
   useEffect(() => setFilter(initialFilter), [initialFilter, location]);
+  const activeNavigationCategory = productNavigationCategoryBySlug(filter);
+  const activeView = activeNavigationCategory?.view;
+  const legacyCategorySlug =
+    filter === "domestic-pumpsets-single-phase"
+      ? "monoblock"
+      : filter === "horizontal-openwell" ||
+          filter === "vertical-openwell"
+        ? "openwell"
+        : filter.startsWith("4-inch-borewell")
+          ? "v4-submersible"
+          : undefined;
   const shown = products.filter((product) => {
     const category = categoryBySlug(product.categorySlug);
     const matchesText =
       `${product.name} ${product.model} ${product.description} ${category?.name ?? ""}`
         .toLowerCase()
         .includes(query.trim().toLowerCase());
-    return matchesText && (filter === "all" || product.categorySlug === filter);
+    return (
+      matchesText &&
+      (filter === "all" || product.categorySlug === legacyCategorySlug)
+    );
   });
   const setCategory = (category: string) => setFilter(category);
   return (
@@ -1293,28 +1443,104 @@ function Products() {
               >
                 All Products
               </button>
-              {categories.map((category) => (
-                <button
-                  type="button"
-                  key={category.slug}
-                  className={filter === category.slug ? "active" : ""}
-                  onClick={() => setCategory(category.slug)}
-                >
-                  <CategoryIcon categorySlug={category.slug} />
-                  {category.name}
-                </button>
-              ))}
+              {productNavigationCategories.map((category) =>
+                category.subcategories ? (
+                  <div
+                    className="product-category-accordion"
+                    key={category.slug}
+                  >
+                    <button
+                      type="button"
+                      className={`product-category-main ${
+                        category.subcategories.some(
+                          (subcategory) => subcategory.slug === filter,
+                        )
+                          ? "active"
+                          : ""
+                      }`}
+                      aria-expanded={
+                        activeProductCategory === category.slug
+                      }
+                      aria-controls={`product-filter-${category.slug}`}
+                      onClick={() =>
+                        setActiveProductCategory((current) =>
+                          current === category.slug ? null : category.slug,
+                        )
+                      }
+                    >
+                      <CategoryIcon categorySlug={category.slug} />
+                      <span>{category.name}</span>
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </button>
+                    <div
+                      id={`product-filter-${category.slug}`}
+                      className={`product-category-submenu ${
+                        activeProductCategory === category.slug ? "open" : ""
+                      }`}
+                      aria-hidden={
+                        activeProductCategory !== category.slug
+                      }
+                    >
+                      <div>
+                        {category.subcategories.map((subcategory) => (
+                          <button
+                            type="button"
+                            key={subcategory.slug}
+                            className={
+                              filter === subcategory.slug ? "active" : ""
+                            }
+                            tabIndex={
+                              activeProductCategory === category.slug ? 0 : -1
+                            }
+                            onClick={() => setCategory(subcategory.slug)}
+                          >
+                            {subcategory.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    key={category.slug}
+                    className={
+                      filter === category.slug ? "active" : ""
+                    }
+                    onClick={() => setCategory(category.slug)}
+                  >
+                    <CategoryIcon categorySlug={category.slug} />
+                    {category.name}
+                  </button>
+                ),
+              )}
             </div>
-            {filter !== "monoblock" && filter !== "openwell" && filter !== "v4-submersible" && (
+            {filter === "all" && (
               <p className="product-result-count" aria-live="polite">
                 {shown.length} {shown.length === 1 ? "product" : "products"}
               </p>
             )}
           </div>
-          {filter === "monoblock" && <MonoblockVariationsSection />}
-          {filter === "openwell" && <OpenwellVariationsSection />}
-          {filter === "v4-submersible" && <SubmersibleVariationsSection />}
-          {filter !== "monoblock" && filter !== "openwell" && filter !== "v4-submersible" && (
+          {activeView === "domestic-single-phase" && (
+            <MonoblockVariationsSection />
+          )}
+          {(activeView === "horizontal-openwell" ||
+            activeView === "vertical-openwell") && (
+            <OpenwellVariationsSection
+              showHeader={activeView === "vertical-openwell"}
+              showMovedSlide={activeView === "horizontal-openwell"}
+            />
+          )}
+          {activeView &&
+            activeView !== "domestic-single-phase" &&
+            activeView !== "horizontal-openwell" &&
+            activeView !== "vertical-openwell" && (
+              <SubmersibleVariationsSection
+                filter={activeView as SubmersibleVariationFilter}
+                showHeader={activeView !== "v4-single-phase"}
+              />
+            )}
+          {filter === "all" && (
             <div className="catalog-grid">
               {shown.length ? (
                 shown.map((product) => (
@@ -1340,6 +1566,47 @@ function Products() {
 function ProductDetail({ params }: { params: { slug?: string } }) {
   const product = params.slug ? productModelBySlug(params.slug) : undefined;
   if (!product) {
+    const navigationCategory = params.slug
+      ? productNavigationCategoryBySlug(params.slug)
+      : undefined;
+    if (navigationCategory?.view) {
+      const activeView = navigationCategory.view;
+      return (
+        <>
+          <Meta
+            title={navigationCategory.name}
+            description={navigationCategory.description}
+          />
+          <PageHero
+            kicker="PRODUCT RANGE"
+            title={navigationCategory.name}
+            text={navigationCategory.description}
+          />
+          <section className="section category-product-range-section">
+            <div className="container">
+              {activeView === "domestic-single-phase" && (
+                <MonoblockVariationsSection showHeader={false} />
+              )}
+              {(activeView === "horizontal-openwell" ||
+                activeView === "vertical-openwell") && (
+                <OpenwellVariationsSection
+                  showHeader={activeView === "vertical-openwell"}
+                  showMovedSlide={activeView === "horizontal-openwell"}
+                />
+              )}
+              {activeView !== "domestic-single-phase" &&
+                activeView !== "horizontal-openwell" &&
+                activeView !== "vertical-openwell" && (
+                  <SubmersibleVariationsSection
+                    filter={activeView as SubmersibleVariationFilter}
+                    showHeader={activeView !== "v4-single-phase"}
+                  />
+                )}
+            </div>
+          </section>
+        </>
+      );
+    }
     const category = params.slug ? categoryBySlug(params.slug) : undefined;
     if (!category) return <NotFound />;
     const categoryProducts = products.filter(
