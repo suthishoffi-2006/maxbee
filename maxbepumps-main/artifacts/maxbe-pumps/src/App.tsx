@@ -284,12 +284,6 @@ function Header() {
             <Link href="/" className={location === "/" ? "active" : ""}>
               Home
             </Link>
-            <Link
-              href="/about"
-              className={location === "/about" ? "active" : ""}
-            >
-              About Us
-            </Link>
             <div className="nav-group">
               <button
                 ref={productsTrigger}
@@ -387,12 +381,6 @@ function Header() {
               )}
             </div>
             <Link
-              href="/catalogue"
-              className={location === "/catalogue" ? "active" : ""}
-            >
-              Catalogue
-            </Link>
-            <Link
               href="/our-branches"
               className={
                 location === "/our-branches" ||
@@ -402,6 +390,18 @@ function Header() {
               }
             >
               Our Branches
+            </Link>
+            <Link
+              href="/catalogue"
+              className={location === "/catalogue" ? "active" : ""}
+            >
+              Catalogue
+            </Link>
+            <Link
+              href="/about"
+              className={location === "/about" ? "active" : ""}
+            >
+              About Us
             </Link>
             <Link
               href="/contact"
@@ -1579,7 +1579,11 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
           />
           <PageHero
             kicker="PRODUCT RANGE"
-            title={navigationCategory.name}
+            title={
+              activeView === "vertical-openwell"
+                ? "VERTICAL OPENWELL"
+                : navigationCategory.name
+            }
             text={navigationCategory.description}
           />
           <section className="section category-product-range-section">
@@ -1590,7 +1594,7 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
               {(activeView === "horizontal-openwell" ||
                 activeView === "vertical-openwell") && (
                 <OpenwellVariationsSection
-                  showHeader={activeView === "vertical-openwell"}
+                  showHeader={false}
                   showMovedSlide={activeView === "horizontal-openwell"}
                 />
               )}
@@ -1599,7 +1603,11 @@ function ProductDetail({ params }: { params: { slug?: string } }) {
                 activeView !== "vertical-openwell" && (
                   <SubmersibleVariationsSection
                     filter={activeView as SubmersibleVariationFilter}
-                    showHeader={activeView !== "v4-single-phase"}
+                    showHeader={
+                      activeView !== "v4-single-phase" &&
+                      activeView !== "v4-three-phase" &&
+                      activeView !== "v6-radial-flow"
+                    }
                   />
                 )}
             </div>

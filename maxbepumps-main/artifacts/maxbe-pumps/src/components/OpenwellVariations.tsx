@@ -3,20 +3,39 @@ const openwellColumns = [
   "MODEL",
   "KW",
   "HP",
-  "PIPE SIZE IN INCHES",
-  "SUCTION TO DELIVERY",
+  "STAGE",
 ];
 
 const openwellRows = [
-  ["1", "MHW", "0.37", "0.5", '1"X1"', "80 FT"],
-  ["2", "MHW", "0.75", "1", '1"X1"', "100 FT"],
-  ["3", "MHW", "1.5", "2", '2"X2"', "75 FT"],
-  ["4", "MHW", "1.5", "2 (CI)", '2"X2"', "75 FT"],
+  ["1", "MVOW", "2.2", "3", "1"],
+  ["2", "MVOW", "2.2", "3", "2"],
+  ["3", "MVOW", "3.7", "5", "2"],
+  ["4", "MVOW", "3.7", "5", "3"],
+  ["5", "MVOW", "5.5", "7.5", "2"],
+  ["6", "MVOW", "5.5", "7.5", "3"],
+  ["7", "MVOW", "5.5", "7.5", "4"],
+  ["8", "MVOW", "7.5", "10", "2"],
+  ["9", "MVOW", "7.5", "10", "3"],
+  ["10", "MVOW", "7.5", "10", "4"],
+  ["11", "MVOW", "7.5", "10", "5"],
+  ["12", "MVOW", "7.5", "10", "6"],
+  ["13", "MVOW", "9.3", "12.5", "3"],
+  ["14", "MVOW", "9.3", "12.5", "4"],
+  ["15", "MVOW", "9.3", "12.5", "5"],
+  ["16", "MVOW", "9.3", "12.5", "6"],
+  ["17", "MVOW", "11", "15", "3"],
+  ["18", "MVOW", "11", "15", "4"],
+  ["19", "MVOW", "11", "15", "5"],
+  ["20", "MVOW", "11", "15", "6"],
+  ["21", "MVOW", "11", "15", "7"],
+  ["22", "MVOW", "15", "20", "6"],
+  ["23", "MVOW", "15", "20", "7"],
+  ["24", "MVOW", "15", "20", "8"],
 ];
 
 const horizontalOpenwellVariation = {
   title: "C.I. BODY HEAVY TYPE",
-  subtitle: "C.I. BODY HEAVY TYPE",
+  subtitle: "HORIZONTAL OPENWELL",
   image: "/images/monoblock/horizontal-monoblock.jpg",
   imageAlt: "MAXBEE Single Phase Horizontal Monoblock Pump",
   columns: [
@@ -57,10 +76,10 @@ export function OpenwellVariationsSection({
   const variation = showMovedSlide
     ? horizontalOpenwellVariation
     : {
-        title: "Single Phase Openwell 230 Voltage",
-        subtitle: "Single Phase Openwell · 230 Voltage",
-        image: "/images/openwell/openwell-submersible.jpg",
-        imageAlt: "MAXBEE Single Phase Openwell Submersible Pump",
+        title: "C.I. BODY HEAVY TYPE",
+        subtitle: "VERTICAL OPENWELL",
+        image: "/images/openwell/vertical-openwell-pump.png",
+        imageAlt: "MAXBEE Vertical Openwell Three Phase Copper Rotor Pump",
         columns: openwellColumns,
         rows: openwellRows,
       };
@@ -76,8 +95,8 @@ export function OpenwellVariationsSection({
             Open Well Pump Categories &amp; Specifications
           </h2>
           <p>
-            Explore MAXBEE&apos;s Single Phase Openwell pump range alongside its
-            published model specifications.
+            Explore MAXBEE&apos;s three-phase Vertical Openwell pumps with copper
+            rotors and their published specifications.
           </p>
         </div>
       )}
@@ -107,7 +126,9 @@ export function OpenwellVariationsSection({
             <div className="monoblock-table-scroll">
               <table
                 className={`monoblock-spec-table ${
-                  showMovedSlide ? "horizontal-openwell-spec-table" : ""
+                  showMovedSlide
+                    ? "horizontal-openwell-spec-table"
+                    : "vertical-openwell-spec-table"
                 }`}
               >
                 <thead>

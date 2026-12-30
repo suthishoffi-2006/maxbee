@@ -2,21 +2,12 @@ import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import {
   Clock,
-  ExternalLink,
   Mail,
-  MapPin,
-  Navigation,
   Phone,
 } from "lucide-react";
 import {
-  bangaloreDirectionsUrl,
-  bangaloreMapEmbedUrl,
-  bangaloreMapPlaceUrl,
   createMailtoUrl,
-  factoryDirectionsUrl,
   factoryLocation,
-  factoryMapEmbedUrl,
-  factoryMapPlaceUrl,
   openMailboxCompose,
 } from "../data/factory";
 import { HomeEnquirySection } from "./HomeEnquirySection";
@@ -27,10 +18,6 @@ type LocationCardData = {
   title: string;
   addressLines: readonly string[];
   phones: readonly { label: string; value: string; href: string }[];
-  mapTitle: string;
-  mapEmbedUrl: string;
-  mapPlaceUrl: string;
-  directionsUrl: string;
 };
 
 const locations: LocationCardData[] = [
@@ -40,10 +27,6 @@ const locations: LocationCardData[] = [
     title: "Coimbatore",
     addressLines: factoryLocation.addressLines,
     phones: factoryLocation.coimbatorePhones,
-    mapTitle: `Google Maps location for ${factoryLocation.name}`,
-    mapEmbedUrl: factoryMapEmbedUrl,
-    mapPlaceUrl: factoryMapPlaceUrl,
-    directionsUrl: factoryDirectionsUrl,
   },
   {
     id: "bangalore",
@@ -51,10 +34,6 @@ const locations: LocationCardData[] = [
     title: "Bangalore",
     addressLines: factoryLocation.bangaloreAddressLines,
     phones: factoryLocation.bangalorePhones,
-    mapTitle: "Google Maps location for MAXBE INDUSTRIES Bangalore Branch",
-    mapEmbedUrl: bangaloreMapEmbedUrl,
-    mapPlaceUrl: bangaloreMapPlaceUrl,
-    directionsUrl: bangaloreDirectionsUrl,
   },
 ];
 
@@ -154,30 +133,13 @@ export function ContactUsSection() {
 
                 <div className="contact-location-card-body">
                   <div className="contact-location-row">
-                    <a
-                      className="contact-location-icon"
-                      href={loc.mapPlaceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${loc.title} location in Google Maps`}
-                    >
-                      <MapPin size={16} aria-hidden="true" />
-                    </a>
                     <div>
                       <strong>Address</strong>
-                      <a
-                        className="contact-location-address-link"
-                        href={loc.mapPlaceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open ${loc.title} address in Google Maps`}
-                      >
-                        <address>
-                          {loc.addressLines.map((line) => (
-                            <span key={line}>{line}</span>
-                          ))}
-                        </address>
-                      </a>
+                      <address>
+                        {loc.addressLines.map((line) => (
+                          <span key={line}>{line}</span>
+                        ))}
+                      </address>
                     </div>
                   </div>
 
@@ -234,34 +196,6 @@ export function ContactUsSection() {
                   </div>
                 </div>
 
-                <div className="contact-location-map-wrap">
-                  <div className="contact-location-map">
-                    <iframe
-                      title={loc.mapTitle}
-                      src={loc.mapEmbedUrl}
-                      loading="lazy"
-                      allowFullScreen
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                  </div>
-                  <div className="contact-location-map-actions">
-                    <a
-                      href={loc.mapPlaceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Open in Google Maps{" "}
-                      <ExternalLink size={14} aria-hidden="true" />
-                    </a>
-                    <a
-                      href={loc.directionsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Navigation size={14} aria-hidden="true" /> Get Directions
-                    </a>
-                  </div>
-                </div>
               </article>
               );
             })}

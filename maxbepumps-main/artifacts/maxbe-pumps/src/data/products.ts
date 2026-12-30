@@ -135,7 +135,7 @@ export const productNavigationCategories: ProductNavigationCategory[] = [
   {
     name: 'Vertical Openwell',
     slug: 'vertical-openwell',
-    description: 'Vertical openwell pump products.',
+    description: 'THREE PHASE WITH COPPER ROTOR',
     view: 'vertical-openwell',
   },
   {
